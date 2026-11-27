@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">ED Hotspots Finder - Rings & Planets + EDMC Plugin</h1>
-
+<h1 align="center">Only for veryfied Mahon pledged CMDRs</h1>
 
 <p align="center">
   <a href="https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.5">v1.0.5 stable (when published)</a>
