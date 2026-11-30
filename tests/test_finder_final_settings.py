@@ -122,6 +122,36 @@ class FinderGuiSettingsTests(unittest.TestCase):
         app.update()
         return app
 
+    def test_reference_tables_appends_rhino_guide_at_every_theme_and_scale(self):
+        url = ("https://docs.google.com/document/d/"
+               "1wfvkE73ZEhlvdhVZMjIpyzr5cAsceY4xPWTGdG2yEmo/edit?tab=t.0")
+        for theme, scale in product(("deep_black", "green_warm"), final_gui.UI_SCALE_LABELS.values()):
+            with self.subTest(theme=theme, scale=scale):
+                app = self.create_app(theme=theme, scale=scale)
+                try:
+                    app.reference_tables_button.invoke()
+                    popup = app._custom_popup
+                    app.update()
+                    rows = [w for w in descendants(popup) if isinstance(w, tk.Label)]
+                    self.assertEqual([w["text"] for w in rows],
+                                     ["Minerals Table", "Volcanism Table", "Rhino Mining Guide"])
+                    guide = rows[-1]
+                    for row in rows:
+                        self.assertTrue(row.winfo_ismapped())
+                        self.assertGreaterEqual(row.winfo_width(), row.winfo_reqwidth())
+                        self.assertGreaterEqual(row.winfo_height(), row.winfo_reqheight())
+                    for option in ("bg", "fg", "font", "anchor", "padx", "pady", "cursor"):
+                        self.assertEqual(guide[option], rows[0][option])
+                    self.assertEqual(guide["bg"], app.MENU_BG)
+                    self.assertGreaterEqual(popup.winfo_width(), app.reference_tables_button.winfo_width())
+                    with patch.object(final_gui.ui_theme.webbrowser, "open") as browser:
+                        guide.event_generate("<ButtonRelease-1>", x=4, y=4)
+                        app.update_idletasks()
+                        browser.assert_called_once_with(url, new=2)
+                    self.assertIsNone(app._custom_popup)
+                finally:
+                    self.destroy_app(app)
+
     def test_settings_theme_changes_in_place_and_matches_restart(self):
         def colors(window):
             result = []

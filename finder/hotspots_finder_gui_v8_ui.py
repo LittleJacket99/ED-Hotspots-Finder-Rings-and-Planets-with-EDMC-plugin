@@ -18,6 +18,7 @@ from hotspots_finder_gui_v8_visual import FinderV8VisualApp, THEME
 
 MINERALS_TABLE_URL = "https://docs.google.com/spreadsheets/d/1SVTKW-Uy6sjjR0oFqKjCI5tDvYAu97ORmocXwl1ckU0/edit?gid=0#gid=0"
 VOLCANISM_TABLE_URL = "https://wiknow.pages.dev/ref/ground-mining"
+RHINO_MINING_GUIDE_URL = "https://docs.google.com/document/d/1wfvkE73ZEhlvdhVZMjIpyzr5cAsceY4xPWTGdG2yEmo/edit?tab=t.0"
 
 
 def format_deposit_coordinates(latitude, longitude):
@@ -937,6 +938,7 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
         items = [
             ("Minerals Table", lambda: webbrowser.open(MINERALS_TABLE_URL, new=2), True),
             ("Volcanism Table", lambda: webbrowser.open(VOLCANISM_TABLE_URL, new=2), True),
+            ("Rhino Mining Guide", lambda: webbrowser.open(RHINO_MINING_GUIDE_URL, new=2), True),
         ]
         self._show_custom_popup(
             items,
