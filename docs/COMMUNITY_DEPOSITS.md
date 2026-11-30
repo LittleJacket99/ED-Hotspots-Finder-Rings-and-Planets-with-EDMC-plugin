@@ -38,7 +38,7 @@ Canonical system/body/coordinates and planet radius drive shared-deposit trackin
 
 ## Coordinated backend release
 
-The following changes were validated on staging. They require the coordinated backend deployment with migrations 0008–0011 before they apply in production.
+Production runs the coordinated backend with migrations 0008–0011. The following rules apply to Community Deposits.
 
 - Rigs are derived from eligible report votes. Administrative corrections can protect a reviewed value from earlier observations.
 - Eligible, newer reports can correct canonical Location, mineral or Density under ownership, compatibility and collision checks. A correction can be rejected without changing the existing deposit.

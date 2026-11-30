@@ -123,7 +123,7 @@ Documentation: **[Hotspots Finder EDMC Plugin](docs/EDMC_COMPANION.md)** · **[P
 
 ## Community Deposits
 
-Access to the restricted Alliance Community Deposits service is **only for verified Mahon pledged CMDRs**. Standalone searches use their documented data sources. See [Community Deposits](docs/COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](docs/SYNC_TROUBLESHOOTING.md).
+Access to the restricted Alliance Community Deposits service is **only for verified Mahon pledged CMDRs**. Standalone searches use their documented data sources. Production supports Rigs consensus, eligible canonical corrections, report reassociation, logical retirement and administrative protections. See [Community Deposits](docs/COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](docs/SYNC_TROUBLESHOOTING.md).
 
 Access is restricted to authorized users with a valid API key. **Read** permits browsing/tracking; **Write** permits bookmark sync and direct EDMC Status Reports. Configure the Commander's key in Finder Settings or EDMC's Configure Community API Keys. Inputs are masked and Windows Credential Manager storage is shared; changing the key rechecks cached permissions without restarting.
 

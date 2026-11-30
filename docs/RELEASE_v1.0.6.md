@@ -28,11 +28,11 @@ v1.0.5 remains the published stable version. The v1.0.6 packages are Windows rel
 
 ## Coordinated backend release
 
-Production geographic matching uses a 150-metre inclusive limit. Rigs consensus, canonical corrections, reassociation and retirement require the backend rollout with migrations 0008–0011. These behaviours were validated on staging. Both clients can show available refusal reasons in Sync Pending. See [Community Deposits](COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).
+Production geographic matching uses a 150-metre inclusive limit. Rigs consensus, protected administrative corrections, canonical corrections, report reassociation and retirement are active in production after the rollout of migrations 0008–0011. Both clients can show available refusal reasons in Sync Pending. See [Community Deposits](COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).
 
 ## Candidate verification
 
-The isolated regression suite passed 227 tests with Pillow. The Finder GUI and the companion in the complete EDMC 6.1.2 process were exercised against staging using isolated profiles. Final release artifacts still require a fresh build and verification against the reviewed sources.
+The isolated regression suite passed 227 tests with Pillow. The Finder GUI and the companion in the complete EDMC 6.1.2 process were exercised against staging using isolated profiles. The final portable Finder EXE, companion ZIP and companion setup were built and checked against their approved revisions. The final frozen Finder passed manual testing, including live theme changes in Settings.
 
 ## Publication checks
 
