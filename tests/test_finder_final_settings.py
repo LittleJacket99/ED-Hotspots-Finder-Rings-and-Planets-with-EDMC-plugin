@@ -277,6 +277,46 @@ class FinderGuiSettingsTests(unittest.TestCase):
                 self.apps.remove(app)
         self.assertEqual(cases, snapshot)
 
+    def test_community_distance_compacts_by_system_and_keeps_numeric_sort_data(self):
+        records = [
+            {"System": "Alpha", "Body": "Alpha 2", "Distance (LY)": 10.0},
+            {"System": "Alpha", "Body": "Alpha 4", "Distance (LY)": 10.0},
+            {"System": "Beta", "Body": "Beta 1", "Distance (LY)": 10.0},
+            {"System": "Gamma", "Body": "Gamma 3", "Distance (LY)": 2.0},
+        ]
+        original = copy.deepcopy(records)
+        headers = ["System", "Distance (LY)", "Body"]
+        for theme in ("deep_black", "green_warm"):
+            app = self.create_app(theme=theme)
+            app._set_filter_dataset("community", headers, records)
+            tree = app.community_tree
+
+            def check_display():
+                previous = None
+                for iid in tree.get_children(""):
+                    system = app._system_for_iid(tree, iid)
+                    value = tree.set(iid, "Distance (LY)")
+                    self.assertEqual(value == "", system == previous)
+                    previous = system
+
+            check_display()
+            for _ in range(2):
+                app._toggle_direct_sort("community", "Distance (LY)")
+                check_display()
+            for _ in range(2):
+                app._toggle_direct_sort("community", "Body")
+                check_display()
+            tree["displaycolumns"] = ("Body", "Distance (LY)", "System")
+            app.update()
+            check_display()
+            app._set_column_filter("community", "System", "Alpha")
+            self.assertEqual(len(tree.get_children("")), 2)
+            check_display()
+            self.assertEqual(app._column_filter_rows["community"], original)
+            self.destroy_app(app)
+            self.apps.remove(app)
+        self.assertEqual(records, original)
+
     def test_autosize_uses_visible_cells_for_initial_and_manual_sizing(self):
         from tkinter import font as tkfont
         app = self.create_app()

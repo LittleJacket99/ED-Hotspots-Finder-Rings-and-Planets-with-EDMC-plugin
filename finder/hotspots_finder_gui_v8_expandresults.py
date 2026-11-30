@@ -298,7 +298,7 @@ class FinderV8ExpandResultsApp(FinderV8ColumnFiltersApp):
 
     @staticmethod
     def _compact_community_rows(rows):
-        """Hide only consecutive duplicate system names in Community results."""
+        """Hide repeated system labels and distances without changing records."""
 
         compacted = []
         previous_system_key = None
@@ -309,6 +309,7 @@ class FinderV8ExpandResultsApp(FinderV8ColumnFiltersApp):
 
             if system_key is not None and system_key == previous_system_key:
                 display_row["System"] = ""
+                display_row["Distance (LY)"] = ""
             else:
                 previous_system_key = system_key
 
