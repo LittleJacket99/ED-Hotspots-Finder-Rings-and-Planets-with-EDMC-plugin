@@ -62,7 +62,7 @@ class PendingGuidanceTests(unittest.TestCase):
         self.assertNotIn("Pending — use Sync Bookmarks", credentials_only)
 
     def test_finder_completion_names_its_real_upload_button(self):
-        tree = ast.parse((ROOT / "hotspots_finder_gui_v8_community.py").read_text(encoding="utf-8"))
+        tree = ast.parse((ROOT / "finder/hotspots_finder_gui_v8_community.py").read_text(encoding="utf-8"))
         function = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
                         and n.name == "_rhino_upload_complete")
         dialogs = SimpleNamespace(showwarning=Mock(), showinfo=Mock())
@@ -76,7 +76,7 @@ class PendingGuidanceTests(unittest.TestCase):
         self.assertNotIn("use Sync Bookmarks", text)
 
     def test_finder_credential_entry_masks_input(self):
-        tree = ast.parse((ROOT / "hotspots_finder_gui_v8_settings.py").read_text(encoding="utf-8"))
+        tree = ast.parse((ROOT / "finder/hotspots_finder_gui_v8_settings.py").read_text(encoding="utf-8"))
         entry = next(n.value for n in ast.walk(tree) if isinstance(n, ast.Assign)
                      and any(isinstance(target, ast.Name) and target.id == "api_key_entry"
                              for target in n.targets))

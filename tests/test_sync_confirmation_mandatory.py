@@ -62,7 +62,7 @@ class SyncConfirmationMandatoryTests(unittest.TestCase):
 
         source = (
             Path(__file__).resolve().parents[1]
-            / "hotspots_finder_gui_v8_settings.py"
+            / "finder/hotspots_finder_gui_v8_settings.py"
         ).read_text(encoding="utf-8")
         self.assertNotIn(
             "Ask before exporting bookmarks to Community Deposits", source

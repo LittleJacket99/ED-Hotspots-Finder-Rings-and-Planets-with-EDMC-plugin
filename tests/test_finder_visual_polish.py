@@ -1,5 +1,4 @@
 """Finder visual changes: real Tk widgets, temporary settings, no HTTP."""
-import ast
 from pathlib import Path
 import sys
 import tkinter as tk
@@ -36,7 +35,7 @@ class VisualPolishTests(unittest.TestCase):
                     block = row.master
                     labels = row.winfo_children()
                     self.assertEqual([w.cget("text") for w in labels[:-1]],
-                                     ["Rings & Planets", "•", fixture.final_gui.PUBLIC_APP_VERSION, "•"])
+                                     ["Rings & Planets", "â€¢", fixture.final_gui.PUBLIC_APP_VERSION, "â€¢"])
                     # Check the image's full size, not just a compressed widget
                     # fitting inside its parent (which hid the original clipping).
                     self.assertEqual(logo.winfo_height(), photo.height())
@@ -89,19 +88,15 @@ class VisualPolishTests(unittest.TestCase):
     def test_bundled_resource_resolution_and_safe_missing_resource(self):
         app = self.gui.create_app()
         directory = Path(self.gui.temp.name)
-        (directory / "Mahon_logo.png").write_bytes((fixture.ROOT / "Mahon_logo.png").read_bytes())
+        (directory / "Mahon_logo.png").write_bytes((fixture.ROOT / "assets/Mahon_logo.png").read_bytes())
         with patch.object(sys, "_MEIPASS", str(directory), create=True):
             self.assertEqual(app._load_mahon_header_image().height(), 26)
         with patch.object(sys, "_MEIPASS", str(directory / "missing"), create=True):
             self.assertIsNone(app._load_mahon_header_image())
 
-    def test_png_transparency_and_pyinstaller_resource(self):
-        with Image.open(fixture.ROOT / "Mahon_logo.png") as image:
+    def test_png_transparency(self):
+        with Image.open(fixture.ROOT / "assets/Mahon_logo.png") as image:
             self.assertEqual(image.mode, "RGBA")
             self.assertEqual(image.getchannel("A").getextrema(), (0, 255))
             for corner in ((0, 0), (239, 0), (0, 239), (239, 239)):
                 self.assertEqual(image.getpixel(corner)[3], 0)
-        tree = ast.parse((fixture.ROOT / "HotspotsFinder-v8.spec").read_text(encoding="utf-8"))
-        datas = next(keyword.value for node in ast.walk(tree) if isinstance(node, ast.Call)
-                     for keyword in node.keywords if keyword.arg == "datas")
-        self.assertIn(("Mahon_logo.png", "."), ast.literal_eval(datas))

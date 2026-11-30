@@ -2,15 +2,15 @@
   "version": "1.0.6",
   "plugin_package": "EDHF_Alliance_Community_Deposits",
   "finder_sources": [
-    "app_settings.py", "community_deposits.py", "finder_distance.py", "finder_engine.py",
-    "hotspots_finder_gui_v8.py", "hotspots_finder_gui_v8_columnfilters.py",
-    "hotspots_finder_gui_v8_community.py", "hotspots_finder_gui_v8_expandresults.py",
-    "hotspots_finder_gui_v8_final.py", "hotspots_finder_gui_v8_layout2.py",
-    "hotspots_finder_gui_v8_loglayout.py", "hotspots_finder_gui_v8_polish.py",
-    "hotspots_finder_gui_v8_settings.py", "hotspots_finder_gui_v8_ui.py",
-    "hotspots_finder_gui_v8_visual.py", "local_scan.py", "results_export.py",
-    "rhinospotter_sync.py", "rhinospotter_sync_service.py", "startup_splash.py",
-    "system_filter_search.py", "ui_logo.py", "ui_scale_runtime.py", "update_checker.py"
+    "finder/app_settings.py", "finder/community_deposits.py", "finder/finder_distance.py", "finder/finder_engine.py",
+    "finder/hotspots_finder_gui_v8.py", "finder/hotspots_finder_gui_v8_columnfilters.py",
+    "finder/hotspots_finder_gui_v8_community.py", "finder/hotspots_finder_gui_v8_expandresults.py",
+    "finder/hotspots_finder_gui_v8_final.py", "finder/hotspots_finder_gui_v8_layout2.py",
+    "finder/hotspots_finder_gui_v8_loglayout.py", "finder/hotspots_finder_gui_v8_polish.py",
+    "finder/hotspots_finder_gui_v8_settings.py", "finder/hotspots_finder_gui_v8_ui.py",
+    "finder/hotspots_finder_gui_v8_visual.py", "finder/local_scan.py", "finder/results_export.py",
+    "finder/rhinospotter_sync.py", "finder/rhinospotter_sync_service.py", "finder/startup_splash.py",
+    "finder/system_filter_search.py", "finder/ui_logo.py", "finder/ui_scale_runtime.py", "finder/update_checker.py"
   ],
   "finder_shared_sources": [
     "api_credentials.py", "batch_protocol.py", "community_api.py", "dialog_layout.py",
@@ -24,5 +24,5 @@
     "section_order.py", "shared_state.py", "status_report_dialog.py", "status_reports.py",
     "sync_plan.py", "sync_preview_dialog.py", "sync_state_lock.py", "update_checker.py"
   ],
-  "resources": ["app.ico", "ED_Hotspots_Finder.png", "Mahon_logo.png"]
+  "resources": ["assets/app.ico", "assets/ED_Hotspots_Finder.png", "assets/Mahon_logo.png"]
 }

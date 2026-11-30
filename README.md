@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="ED_Hotspots_Finder.png" width="420" alt="ED Hotspots Finder - Rings & Planets">
+  <img src="assets/ED_Hotspots_Finder.png" width="420" alt="ED Hotspots Finder - Rings & Planets">
 </p>
 
 <h1 align="center">ED Hotspots Finder - Rings & Planets + EDMC Plugin</h1>
@@ -123,7 +123,7 @@ Documentation: **[Hotspots Finder EDMC Plugin](docs/EDMC_COMPANION.md)** · **[P
 
 ## Community Deposits
 
-Access to the restricted Alliance Community Deposits service is **only for verified Mahon pledged CMDRs**. Standalone searches use their documented data sources. See [Community Deposits](docs/COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).
+Access to the restricted Alliance Community Deposits service is **only for verified Mahon pledged CMDRs**. Standalone searches use their documented data sources. See [Community Deposits](docs/COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](docs/SYNC_TROUBLESHOOTING.md).
 
 Access is restricted to authorized users with a valid API key. **Read** permits browsing/tracking; **Write** permits bookmark sync and direct EDMC Status Reports. Configure the Commander's key in Finder Settings or EDMC's Configure Community API Keys. Inputs are masked and Windows Credential Manager storage is shared; changing the key rechecks cached permissions without restarting.
 
@@ -309,6 +309,8 @@ It stores synchronization metadata and bookmark fingerprints so unchanged bookma
 
 ## Build from source
 
+With the requirements installed, run `python finder/hotspots_finder_gui_v8_final.py` from this checkout, or pass the absolute script path from another directory. For direct test discovery, add the checkout and its `finder/` directory to `PYTHONPATH`.
+
 These steps are for developers and release maintainers.
 
 1. Install Python on Windows.
@@ -328,14 +330,14 @@ python -m pip install pyinstaller
 5. Run:
 
 ```text
-build_windows_v8.bat
+scripts\build_windows_v8.bat
 ```
 
 The internal build files still use **v8** in their filenames because that was the final development iteration before the first public release. Public versioning started at **v1.0.0**; the development branch targets **v1.0.6**.
 
-The build uses `HotspotsFinder-v8.spec`, bundles `app.ico`, `ED_Hotspots_Finder.png` and the original transparent `Mahon_logo.png`, and uses `hotspots_finder_gui_v8_final.py` as the entry point. The GitHub Release publishes the standalone executable with the public version in its filename.
+The build uses `scripts/HotspotsFinder-v8.spec`, bundles `app.ico`, `ED_Hotspots_Finder.png` and the original transparent `Mahon_logo.png`, and uses `hotspots_finder_gui_v8_final.py` as the entry point. The GitHub Release publishes the standalone executable with the public version in its filename.
 
-Expected release files after final verification. Run `build_companion_release.ps1 -IncludeInstaller` with Inno Setup 7 for the two companion packages. The same staged payload goes into both formats.
+Expected release files after final verification. Run `scripts/build_companion_release.ps1 -IncludeInstaller` with Inno Setup 7 for the two companion packages. The same staged payload goes into both formats.
 
 ```text
 release\v1.0.6\ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe
@@ -364,7 +366,7 @@ The backend legacy cartel importer and standalone uploader have been removed; th
 | `results_export.py` | CSV/XLSX export helpers |
 | `app_settings.py` | Persistent local settings |
 | `startup_splash.py` | Startup splash and first-window reveal handling |
-| `HotspotsFinder-v8.spec` | PyInstaller configuration used by the current Windows build |
+| `scripts/HotspotsFinder-v8.spec` | PyInstaller configuration used by the current Windows build |
 
 **Privacy and network access**
 

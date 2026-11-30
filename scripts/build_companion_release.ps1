@@ -6,7 +6,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$RepoRoot = $PSScriptRoot
+$RepoRoot = Split-Path -Parent $PSScriptRoot
 $Manifest = Get-Content -LiteralPath (Join-Path $RepoRoot "release_manifest.json") -Raw | ConvertFrom-Json
 $Package = [string]$Manifest.plugin_package
 if ($Package -notmatch '^[A-Za-z_][A-Za-z_0-9]*$') { throw "Invalid plugin package name." }
@@ -102,7 +102,7 @@ try {
 
     $Assets = @($ZipName)
     if ($IncludeInstaller) {
-        $Definition = Join-Path $RepoRoot "packaging\AllianceCommunityDeposits.iss"
+        $Definition = Join-Path $PSScriptRoot "packaging\AllianceCommunityDeposits.iss"
         $CompilerArgs = @("/DPluginVersion=$Version", "/DPluginPackage=$Package", "/DPayloadDirectory=$StagePlugin",
                           "/DOutputDirectory=$StageRoot", "/DSetupName=$SetupName", $Definition)
         & $IsccPath @CompilerArgs

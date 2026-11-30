@@ -25,7 +25,7 @@ GA_ROOT = 2
 def resource_path(filename):
     """Resolve bundled resources both from source and from PyInstaller."""
 
-    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1] / "assets"))
     return base / filename
 
 

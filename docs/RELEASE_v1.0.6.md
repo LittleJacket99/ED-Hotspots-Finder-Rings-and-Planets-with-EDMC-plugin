@@ -28,7 +28,7 @@ v1.0.5 remains the published stable version. The v1.0.6 packages are Windows rel
 
 ## Coordinated backend release
 
-Production geographic matching uses a 150-metre inclusive limit. Rigs consensus, canonical corrections, reassociation and retirement require the backend rollout with migrations 0008–0011. These behaviours were validated on staging. Both clients can show available refusal reasons in Sync Pending. See [Community Deposits](COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](../SYNC_TROUBLESHOOTING.md).
+Production geographic matching uses a 150-metre inclusive limit. Rigs consensus, canonical corrections, reassociation and retirement require the backend rollout with migrations 0008–0011. These behaviours were validated on staging. Both clients can show available refusal reasons in Sync Pending. See [Community Deposits](COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).
 
 ## Candidate verification
 

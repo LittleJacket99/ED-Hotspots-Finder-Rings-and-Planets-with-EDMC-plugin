@@ -18,6 +18,9 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 from PIL import Image, ImageTk
 
+if __name__ == "__main__" and not getattr(sys, "frozen", False):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import app_settings
 import finder_engine as scan_engine
 import hotspots_finder_gui_v8 as base_gui
@@ -199,7 +202,7 @@ class FinderV8FinalApp(_BaseFinalApp):
             return
 
     def _load_mahon_header_image(self):
-        base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1] / "assets"))
         try:
             with Image.open(base / "Mahon_logo.png") as image:
                 height = max(1, ui_scale_runtime.px(26))
@@ -783,7 +786,7 @@ class FinderV8FinalApp(_BaseFinalApp):
 
     @staticmethod
     def _app_icon_path():
-        base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1] / "assets"))
         return base / "app.ico"
 
     def _apply_app_icon(self, window):

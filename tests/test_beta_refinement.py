@@ -111,7 +111,7 @@ class BetaRefinementTests(unittest.TestCase):
             module._handle_worker_event();self.assertFalse(module._cached_status_report_allowed)
 
     def test_finder_key_check_clears_catalog_and_discards_old_key_responses(self):
-        tree=ast.parse((ROOT/'hotspots_finder_gui_v8_community.py').read_text(encoding='utf-8'))
+        tree=ast.parse((ROOT/'finder/hotspots_finder_gui_v8_community.py').read_text(encoding='utf-8'))
         node=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='_community_credentials_changed')
         api=SimpleNamespace(profile_access=Mock(return_value='read'),fetch_all_deposits=Mock(return_value=(['Status'],[{'Status':'Active'}])))
         scope=dict(COMMUNITY_FALLBACK_HEADERS=['Status'],community_deposits=api,threading=threading)

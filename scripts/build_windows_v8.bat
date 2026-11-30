@@ -1,6 +1,7 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0.." || exit /b 1
+set "PYTHONPATH=%CD%\finder;%CD%;%PYTHONPATH%"
 
 set "VERSION=v1.0.6"
 set "BUILD_EXE_NAME=ED Hotspots Finder - Rings & Planets.exe"
@@ -27,7 +28,7 @@ if errorlevel 1 (
 python -c "import json; from pathlib import Path; import hotspots_finder_gui_v8_final as app, finder_engine, local_scan, system_filter_search, community_deposits, results_export, rhinospotter_sync_service, requests, PIL; manifest=json.loads(Path('release_manifest.json').read_text(encoding='utf-8')); assert app.PUBLIC_APP_VERSION == 'v'+manifest['version'] == '%VERSION%', 'Release version mismatch'; print('Release imports OK')"
 if errorlevel 1 goto :fail
 
-for %%F in ("app.ico" "ED_Hotspots_Finder.png" "Mahon_logo.png" "version_info_v8.txt" "HotspotsFinder-v8.spec" "release_manifest.json") do (
+for %%F in ("assets\app.ico" "assets\ED_Hotspots_Finder.png" "assets\Mahon_logo.png" "scripts\version_info_v8.txt" "scripts\HotspotsFinder-v8.spec" "release_manifest.json") do (
     if not exist "%%~F" (
         echo ERROR: Required build file is missing: %%~F
         goto :fail
@@ -44,7 +45,7 @@ if errorlevel 1 (
 rem PyInstaller owns only these release work directories; do not delete old releases.
 
 echo Building executable...
-python -m PyInstaller --noconfirm --clean --workpath "%BUILD_WORK_DIR%" --distpath "%BUILD_DIST_DIR%" "HotspotsFinder-v8.spec"
+python -m PyInstaller --noconfirm --clean --workpath "%BUILD_WORK_DIR%" --distpath "%BUILD_DIST_DIR%" "scripts\HotspotsFinder-v8.spec"
 if errorlevel 1 goto :fail
 
 if not exist "%DIST_EXE%" (

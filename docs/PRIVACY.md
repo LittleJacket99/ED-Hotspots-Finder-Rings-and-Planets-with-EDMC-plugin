@@ -6,4 +6,4 @@ Authenticated Community Deposits requests send the configured API key as a beare
 
 API keys are stored in Windows Credential Manager. Finder preferences and the shared Sync-state file are stored under `%APPDATA%\HotspotsFinder`. They include saved Commander names and Sync metadata. Pending direct reports retain identifiers and retry information locally. Protect local profiles, exports, backups and diagnostic output before sharing them.
 
-See [Community Deposits](COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](../SYNC_TROUBLESHOOTING.md).
+See [Community Deposits](COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).

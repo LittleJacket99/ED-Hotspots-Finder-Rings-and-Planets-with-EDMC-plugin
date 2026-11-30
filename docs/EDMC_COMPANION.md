@@ -24,7 +24,7 @@ To switch from setup to ZIP, close EDMC, move the installed companion folder to 
 
 ## Build the packages locally
 
-Run **build_companion_release.ps1** for the ZIP or pass **-IncludeInstaller** for both packages. Install Inno Setup 7 using the official download page and pass **-IsccPath** if the compiler is outside the standard directories. The **-OutputDirectory** option supports isolated verification. Both formats use the manifest's 20 modules plus README and LICENSE from the same staging directory. Verify the hashes in SHA256.txt before installing.
+Run **scripts/build_companion_release.ps1** for the ZIP or pass **-IncludeInstaller** for both packages. Install Inno Setup 7 using the official download page and pass **-IsccPath** if the compiler is outside the standard directories. The **-OutputDirectory** option supports isolated verification. Both formats use the manifest's 20 modules plus README and LICENSE from the same staging directory. Verify the hashes in SHA256.txt before installing.
 
 [Official Inno Setup downloads](https://jrsoftware.org/isdl.php)
 
@@ -44,7 +44,7 @@ A new confirmed click creates a new UUID/event, even for the same state. A techn
 
 ## Sync and shared state
 
-Bookmark requests contain at most five reports. Synced is confirmed/previously confirmed unchanged; Skipped is a definite source/validation rejection; Pending is recoverable or uncertain. Bookmark recovery uses Sync Bookmarks; direct-event recovery uses the Status Report menu. Failed source versions are not silently counted as successful. Sync Pending shows a concise reason where available. See [Sync troubleshooting](../SYNC_TROUBLESHOOTING.md). Source timestamps and stable identity are preserved, including RhinoSpotter 6.6.0 nullable updated_at.
+Bookmark requests contain at most five reports. Synced is confirmed/previously confirmed unchanged; Skipped is a definite source/validation rejection; Pending is recoverable or uncertain. Bookmark recovery uses Sync Bookmarks; direct-event recovery uses the Status Report menu. Failed source versions are not silently counted as successful. Sync Pending shows a concise reason where available. See [Sync troubleshooting](SYNC_TROUBLESHOOTING.md). Source timestamps and stable identity are preserved, including RhinoSpotter 6.6.0 nullable updated_at.
 
 Individual snapshots never substitute for direct Active observations. The Worker preserves legacy baseline and monotonic verified depletion separately, resolving shared Active/Depleted with valid depletion times and explicit recorded_at events. Neither Sync time nor updated_at alone ranks shared observations. There is no automatic regeneration. Status uses calendar-day UTC age for precise dates and the original date for partial historical references.
 

@@ -38,4 +38,4 @@ For the v1.0.6 client, follow the [EDMC migration guide](EDMC_COMPANION.md#upgra
 
 See [Community Deposits](COMMUNITY_DEPOSITS.md) for catalog/state semantics and [EDMC Companion](EDMC_COMPANION.md) for commands.
 
-For Sync Pending reasons and recovery, see [Sync troubleshooting](../SYNC_TROUBLESHOOTING.md). [Community Deposits](COMMUNITY_DEPOSITS.md#coordinated-backend-release) distinguishes the staging-validated backend changes from the production service.
+For Sync Pending reasons and recovery, see [Sync troubleshooting](SYNC_TROUBLESHOOTING.md). [Community Deposits](COMMUNITY_DEPOSITS.md#coordinated-backend-release) distinguishes the staging-validated backend changes from the production service.

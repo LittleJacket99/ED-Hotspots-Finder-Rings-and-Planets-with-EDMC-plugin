@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-release_root = Path(SPECPATH)
+release_root = Path(SPECPATH).resolve().parent
 release_manifest = json.loads((release_root / 'release_manifest.json').read_text(encoding='utf-8'))
 for source in release_manifest['finder_sources']:
     if not (release_root / source).is_file():
@@ -12,16 +12,12 @@ for source in release_manifest['finder_shared_sources']:
         raise FileNotFoundError(source)
 
 a = Analysis(
-    ['hotspots_finder_gui_v8_final.py'],
-    pathex=[],
+    [str(release_root / 'finder' / 'hotspots_finder_gui_v8_final.py')],
+    pathex=[str(release_root / 'finder'), str(release_root)],
     binaries=[],
-    datas=[
-        ('app.ico', '.'),
-        ('ED_Hotspots_Finder.png', '.'),
-        ('Mahon_logo.png', '.'),
-    ],
+    datas=[(str(release_root / resource), '.') for resource in release_manifest['resources']],
     hiddenimports=[Path(source).stem for source in release_manifest['finder_sources']
-                   if source != 'hotspots_finder_gui_v8_final.py'] + [
+                   if Path(source).name != 'hotspots_finder_gui_v8_final.py'] + [
         f"edmc_plugin.{release_manifest['plugin_package']}.{Path(source).stem}"
         for source in release_manifest['finder_shared_sources']
     ],
@@ -57,6 +53,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['app.ico'],
-    version='version_info_v8.txt',
+    icon=[str(release_root / 'assets' / 'app.ico')],
+    version=str(Path(SPECPATH) / 'version_info_v8.txt'),
 )

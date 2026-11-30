@@ -44,7 +44,7 @@ The following changes were validated on staging. They require the coordinated ba
 - Eligible, newer reports can correct canonical Location, mineral or Density under ownership, compatibility and collision checks. A correction can be rejected without changing the existing deposit.
 - An eligible report can move to an existing compatible deposit. A source deposit with no remaining reports can be retired and excluded from the catalog.
 
-Client Sync Pending can show a concise API reason for an individual refusal. See [Sync troubleshooting](../SYNC_TROUBLESHOOTING.md).
+Client Sync Pending can show a concise API reason for an individual refusal. See [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).
 
 ## Stable distribution
 

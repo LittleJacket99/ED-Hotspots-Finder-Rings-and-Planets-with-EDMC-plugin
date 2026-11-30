@@ -92,17 +92,17 @@ class PackagingSourceTests(unittest.TestCase):
         self.assertEqual(self.manifest["version"], VERSION)
         self.assertEqual(len(self.manifest["finder_sources"]), 24)
         self.assertEqual(len(self.manifest["plugin_sources"]), 20)
-        self.assertEqual(set(self.manifest["finder_sources"]), {p.name for p in ROOT.glob("*.py")})
+        self.assertEqual(set(self.manifest["finder_sources"]), {p.relative_to(ROOT).as_posix() for p in (ROOT / "finder").glob("*.py")})
         self.assertEqual(set(self.manifest["plugin_sources"]), {p.name for p in self.plugin.glob("*.py")})
         for base, field in ((ROOT, "finder_sources"), (self.plugin, "plugin_sources")):
             self.assertEqual(len(self.manifest[field]), len(set(self.manifest[field])))
             for name in self.manifest[field]:
-                self.assertEqual(Path(name).name, name)
+                self.assertEqual(Path(name).parent.as_posix(), "finder" if base == ROOT else ".")
                 compile((base / name).read_text(encoding="utf-8-sig"), str(base / name), "exec")
         self.assertTrue(set(self.manifest["finder_shared_sources"]) <= set(self.manifest["plugin_sources"]))
 
     def test_version_constants_and_windows_stable_metadata(self):
-        for p, variable, expected in [(ROOT / "hotspots_finder_gui_v8_final.py", "PUBLIC_APP_VERSION", "v" + VERSION),
+        for p, variable, expected in [(ROOT / "finder/hotspots_finder_gui_v8_final.py", "PUBLIC_APP_VERSION", "v" + VERSION),
                                       (self.plugin / "load.py", "VERSION", VERSION)]:
             tree = ast.parse(p.read_text(encoding="utf-8"))
             value = next(n.value.value for n in tree.body if isinstance(n, ast.Assign)
@@ -112,7 +112,7 @@ class PackagingSourceTests(unittest.TestCase):
         scope = dict(VSVersionInfo=keyword_record, FixedFileInfo=keyword_record,
                      StringFileInfo=lambda x: x, StringTable=lambda *args: args,
                      StringStruct=lambda *args: args, VarFileInfo=lambda x: x, VarStruct=lambda *args: args)
-        info = eval(compile((ROOT / "version_info_v8.txt").read_text(), "metadata", "eval"), scope)
+        info = eval(compile((ROOT / "scripts/version_info_v8.txt").read_text(), "metadata", "eval"), scope)
         self.assertEqual(info["ffi"]["filevers"], (1, 0, 6, 0))
         self.assertEqual(info["ffi"]["prodvers"], (1, 0, 6, 0))
         self.assertEqual(info["ffi"]["flags"] & 2, 0)
@@ -125,9 +125,9 @@ class PackagingSourceTests(unittest.TestCase):
         def analysis(*args, **kwargs):
             captured.update(kwargs)
             return SimpleNamespace(pure=[], scripts=[], binaries=[], datas=[])
-        scope = dict(SPECPATH=str(ROOT), Analysis=analysis, PYZ=lambda *args: None, EXE=lambda *args, **kwargs: None)
-        exec(compile((ROOT / "HotspotsFinder-v8.spec").read_text(), "spec", "exec"), scope)
-        self.assertEqual(set(captured["datas"]), {(p, ".") for p in self.manifest["resources"]})
+        scope = dict(SPECPATH=str(ROOT / "scripts"), Analysis=analysis, PYZ=lambda *args: None, EXE=lambda *args, **kwargs: None)
+        exec(compile((ROOT / "scripts/HotspotsFinder-v8.spec").read_text(), "spec", "exec"), scope)
+        self.assertEqual(set(captured["datas"]), {(str(ROOT / p), ".") for p in self.manifest["resources"]})
         self.assertIn("finder_distance", captured["hiddenimports"])
         for name in self.manifest["finder_shared_sources"]:
             self.assertIn("edmc_plugin.EDHF_Alliance_Community_Deposits." + Path(name).stem, captured["hiddenimports"])
@@ -136,14 +136,14 @@ class PackagingSourceTests(unittest.TestCase):
 
     def test_sources_and_resources_are_not_gitignored(self):
         paths = self.manifest["finder_sources"] + ["edmc_plugin/EDHF_Alliance_Community_Deposits/" + n for n in self.manifest["plugin_sources"]]
-        paths += self.manifest["resources"] + ["release_manifest.json", "HotspotsFinder-v8.spec", "version_info_v8.txt"]
+        paths += self.manifest["resources"] + ["release_manifest.json", "scripts/HotspotsFinder-v8.spec", "scripts/version_info_v8.txt"]
         result = subprocess.run(["git", "check-ignore", "--no-index", "--stdin"], cwd=ROOT,
                                 input="\n".join(paths) + "\n", text=True, capture_output=True)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
 
     def test_packaging_is_stable_only_and_plugin_uses_allowlist(self):
-        bat = (ROOT / "build_windows_v8.bat").read_text()
-        ps = (ROOT / "build_companion_release.ps1").read_text()
+        bat = (ROOT / "scripts/build_windows_v8.bat").read_text()
+        ps = (ROOT / "scripts/build_companion_release.ps1").read_text()
         self.assertIn('set "VERSION=v' + VERSION + '"', bat)
         self.assertIn("build-v" + VERSION, bat)
         self.assertIn("dist-v" + VERSION, bat)
@@ -165,7 +165,7 @@ class PackagingSourceTests(unittest.TestCase):
 
 
     def test_community_user_agents_identify_stable_version(self):
-        for name in ("community_deposits.py", "rhinospotter_sync.py",
+        for name in ("finder/community_deposits.py", "finder/rhinospotter_sync.py",
                      "edmc_plugin/EDHF_Alliance_Community_Deposits/community_api.py"):
             tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
             user_agent = next(n.value.value for n in tree.body if isinstance(n, ast.Assign)
@@ -173,8 +173,8 @@ class PackagingSourceTests(unittest.TestCase):
             self.assertTrue(user_agent.endswith("/" + VERSION), user_agent)
 
     def test_build_checksums_and_isolated_intermediates(self):
-        bat = (ROOT / "build_windows_v8.bat").read_text()
-        ps = (ROOT / "build_companion_release.ps1").read_text()
+        bat = (ROOT / "scripts/build_windows_v8.bat").read_text()
+        ps = (ROOT / "scripts/build_companion_release.ps1").read_text()
         for script in (bat, ps):
             self.assertIn("SHA256.txt", script)
             self.assertIn("SHA256", script)
@@ -185,9 +185,10 @@ class PackagingSourceTests(unittest.TestCase):
             self.assertIn(name, (ROOT / ".gitignore").read_text().splitlines())
 
     def test_installer_and_zip_share_the_checked_payload(self):
-        ps = (ROOT / "build_companion_release.ps1").read_text()
-        iss = (ROOT / "packaging/AllianceCommunityDeposits.iss").read_text()
+        ps = (ROOT / "scripts/build_companion_release.ps1").read_text()
+        iss = (ROOT / "scripts/packaging/AllianceCommunityDeposits.iss").read_text()
         self.assertIn("Compress-Archive -LiteralPath $StagePlugin", ps)
+        self.assertIn(r'Join-Path $PSScriptRoot "packaging\AllianceCommunityDeposits.iss"', ps)
         self.assertIn('"/DPayloadDirectory=$StagePlugin"', ps)
         self.assertIn('"/DPluginVersion=$Version"', ps)
         self.assertIn('"/DPluginPackage=$Package"', ps)

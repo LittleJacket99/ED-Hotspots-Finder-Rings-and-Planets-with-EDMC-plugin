@@ -54,7 +54,7 @@ class DepletionSyncResultsTests(unittest.TestCase):
                 self.assertIsNone(send.call_args.args[0][0]["updated_at"])
 
     def test_real_finder_summary_warns_on_partial_success_without_showing_completed(self):
-        tree = ast.parse((ROOT / "hotspots_finder_gui_v8_community.py").read_text(encoding="utf-8-sig"))
+        tree = ast.parse((ROOT / "finder/hotspots_finder_gui_v8_community.py").read_text(encoding="utf-8-sig"))
         method = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_rhino_upload_complete")
         box = SimpleNamespace(showwarning=Mock(), showinfo=Mock())
         scope = dict(messagebox=box, APP_TITLE="Test", COMMUNITY_FALLBACK_HEADERS=[])

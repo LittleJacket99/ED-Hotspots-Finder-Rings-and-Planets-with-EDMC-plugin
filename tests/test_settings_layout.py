@@ -27,7 +27,7 @@ class SettingsLayoutMetricsTests(unittest.TestCase):
         self.assertLessEqual(metrics["actions_y"] + 28, metrics["logical_height"])
 
     def test_settings_implementation_has_no_scroll_widgets_or_canvas(self):
-        source = (Path(__file__).resolve().parents[1] / "hotspots_finder_gui_v8_settings.py").read_text(encoding="utf-8")
+        source = (Path(__file__).resolve().parents[1] / "finder/hotspots_finder_gui_v8_settings.py").read_text(encoding="utf-8")
         for obsolete in ("tk.Canvas(", "tk.Scrollbar(", "create_window(", "scrollregion=", ".xview", ".yview"):
             with self.subTest(obsolete=obsolete):
                 self.assertNotIn(obsolete, source)
