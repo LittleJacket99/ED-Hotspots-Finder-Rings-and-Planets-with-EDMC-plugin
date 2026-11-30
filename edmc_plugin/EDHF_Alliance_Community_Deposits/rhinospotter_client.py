@@ -145,7 +145,7 @@ def _load_rs_api(path: Path) -> ModuleType:
         sys.path.insert(0, plugin_path)
 
     try:
-        module = load_source_module("edhf_community_navigator_rs_api", path)
+        module = load_source_module("edhf_alliance_community_deposits_rs_api", path)
     except RhinoSpotterError:
         raise
     except Exception as exc:

@@ -6,8 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 import rhinospotter_sync as finder
-from edmc_plugin.EDHF_Community_Navigator import rhinospotter_client as edmc
-from edmc_plugin.EDHF_Community_Navigator.sync_plan import build_sync_plan, record_fingerprint, record_state_key
+from edmc_plugin.EDHF_Alliance_Community_Deposits import rhinospotter_client as edmc
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_plan import build_sync_plan, record_fingerprint, record_state_key
 
 
 class SourceVersionTests(unittest.TestCase):

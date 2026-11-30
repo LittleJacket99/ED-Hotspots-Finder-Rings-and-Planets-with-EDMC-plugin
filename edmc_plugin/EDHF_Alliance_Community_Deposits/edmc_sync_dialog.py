@@ -74,9 +74,11 @@ def show_edmc_sync_preview(parent, plan, *, palette=None, apply_theme=None,
     missing = int(plan.get("credential_missing", 0))
     messages = []
     if ready:
-        messages.append(f"{ready} {'deposit' if ready == 1 else 'deposits'} ready to sync.")
+        messages.append(f"{ready} {'deposit' if ready == 1 else 'deposits'} ready to send.")
     if missing:
         messages.append(f"{missing} {'deposit needs' if missing == 1 else 'deposits need'} API credentials before syncing.")
+    if ready and plan.get("unchanged"):
+        messages.append("Unchanged deposits were already confirmed and will not be sent.")
     messages.extend(skipped_messages(plan))
     if plan.get("confirm_blocked") and not plan.get("commander_mismatches"):
         messages.append("Synchronization is unavailable until the Commander is verified.")

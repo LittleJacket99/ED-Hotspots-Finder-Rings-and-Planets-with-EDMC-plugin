@@ -2,9 +2,11 @@
 
 """v8 feature test: filters directly in result-table column headers."""
 
+import re
 import tkinter as tk
 import tkinter.font as tkfont
 
+from finder_engine import volcanism_family
 from hotspots_finder_gui_v8_community import FinderV8CommunityApp
 
 FILTER_COLUMNS = {
@@ -12,6 +14,24 @@ FILTER_COLUMNS = {
     "planets": ("System", "Status", "Planet Type", "Landable", "Volcanism"),
     "hotspots": ("System", "Status", "Body", "Ring Type", "Reserve Level", "Commodity"),
 }
+
+# Match the companion's Body designators without importing its EDMC UI.
+_BODY_DESIGNATOR = re.compile(
+    r"(?:(?:[A-Z]{1,3}\s+)?[0-9]+(?:\s+[a-z0-9]{1,3})*(?:\s+Ring)?"
+    r"|[A-Z]{1,3}|(?:[A-Z]{1,3}\s+)?Belt Cluster\s+[0-9]+)",
+    re.IGNORECASE,
+)
+_RING_DESIGNATOR = re.compile(r"[A-Z0-9]+\s+Ring", re.IGNORECASE)
+
+
+def _abbreviate_result_name(value, prefix, designator, *, ignore_case=False):
+    if not isinstance(value, str) or not isinstance(prefix, str) or not prefix.strip():
+        return value
+    pattern = r"\s+".join(re.escape(part) for part in prefix.split())
+    match = re.fullmatch(pattern + r"\s+(.+)", value.strip(),
+                         re.IGNORECASE if ignore_case else 0)
+    return match[1] if match and designator.fullmatch(match[1]) else value
+
 
 class FinderV8ColumnFiltersApp(FinderV8CommunityApp):
     def _build_ui(self):
@@ -191,17 +211,30 @@ class FinderV8ColumnFiltersApp(FinderV8CommunityApp):
     def _filter_label(value):
         return "(Blank)" if value == "" else value
 
+    @staticmethod
+    def _is_volcanism_filter(table, column):
+        return table == "planets" and column == "Volcanism"
+
+    def _column_filter_value(self, table, column, value):
+        if self._is_volcanism_filter(table, column):
+            return volcanism_family(value)
+        return self._filter_value(value)
+
     def _row_matches(self, table, row, *, skip_column=None):
         for column, selected in self._column_filter_state[table].items():
             if column == skip_column or selected is None:
                 continue
-            if self._filter_value(row.get(column, "")) != selected:
+            value = self._column_filter_value(table, column, row.get(column, ""))
+            if isinstance(selected, frozenset):
+                if value not in selected:
+                    return False
+            elif value != selected:
                 return False
         return True
 
     def _choices_for_column(self, table, column):
         values = {
-            self._filter_value(row.get(column, ""))
+            self._column_filter_value(table, column, row.get(column, ""))
             for row in self._column_filter_rows.get(table, [])
             if self._row_matches(table, row, skip_column=column)
         }
@@ -228,10 +261,11 @@ class FinderV8ColumnFiltersApp(FinderV8CommunityApp):
             tree,
             self._column_filter_headers.get(table, []),
             display_rows,
+            source_rows=rows,
         )
         self._configure_filter_headings(table)
 
-    def _populate_tree(self, tree, headers, rows):
+    def _populate_tree(self, tree, headers, rows, *, source_rows=None):
         """Populate a table without undoing user-selected column widths.
 
         On a new scan columns are fitted to their heading/content. Filtering
@@ -260,23 +294,39 @@ class FinderV8ColumnFiltersApp(FinderV8CommunityApp):
                 anchor="center" if header == "Distance (LY)" else "w",
             )
 
-        for row in rows:
+        full_cells = {}
+        tree._full_result_cells = full_cells
+        for row, source in zip(rows, source_rows if source_rows is not None else rows):
             values = [row.get(header, "") for header in headers]
-            tree.insert("", "end", values=values)
+            original = {}
+            if source_rows is not None:
+                for index, header in enumerate(headers):
+                    if header == "Body":
+                        original[header] = source.get(header, "")
+                        values[index] = _abbreviate_result_name(
+                            values[index], source.get("System"), _BODY_DESIGNATOR, ignore_case=True)
+                    elif header == "Ring" and tree is self.hotspot_tree:
+                        original[header] = source.get(header, "")
+                        values[index] = _abbreviate_result_name(
+                            values[index], source.get("Body"), _RING_DESIGNATOR)
+            iid = tree.insert("", "end", values=values)
+            if original:
+                full_cells[iid] = original
 
         should_autosize = tree in self._autosize_next_populate or not old_widths
         if should_autosize:
-            self._autosize_tree_columns(tree, headers, rows)
+            self._autosize_tree_columns(tree, headers)
             self._autosize_next_populate.discard(tree)
         else:
             for header, width in old_widths.items():
                 tree.column(header, width=width)
 
-    def _autosize_tree_columns(self, tree, headers, rows):
+    def _autosize_tree_columns(self, tree, headers):
+        items = tree.get_children("")
         for header in headers:
-            self._autosize_single_column(tree, header, rows=rows)
+            self._autosize_single_column(tree, header, items=items)
 
-    def _autosize_single_column(self, tree, column, rows=None):
+    def _autosize_single_column(self, tree, column, items=None):
         font = tkfont.nametofont("TkDefaultFont")
         heading_font = tkfont.Font(font=font)
 
@@ -298,13 +348,9 @@ class FinderV8ColumnFiltersApp(FinderV8CommunityApp):
 
         width = heading_font.measure(heading_text) + 24
 
-        if rows is None:
-            values = [tree.set(iid, column) for iid in tree.get_children("")]
-        else:
-            values = [row.get(column, "") for row in rows]
-
-        for value in values:
-            text = str(value or "")
+        if items is None:
+            items = tree.get_children("")
+        for text in {tree.set(iid, column) for iid in items}:
             width = max(width, font.measure(text) + 24)
 
         width = max(70, min(width, 360))

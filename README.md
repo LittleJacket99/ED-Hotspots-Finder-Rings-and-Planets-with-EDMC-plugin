@@ -6,12 +6,14 @@
 
 
 <p align="center">
-  <a href="https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.5">v1.0.5 stable (when published)</a>
+  <a href="https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.5">v1.0.5 stable</a>
   ·
-  <a href="RELEASE_NOTES.md">Release notes</a>
+  <a href="docs/RELEASE_v1.0.6.md">v1.0.6 candidate notes</a>
+  ·
+  <a href="RELEASE_NOTES.md">Previous release notes</a>
 </p>
 
-**v1.0.5 stable:** the Windows EXE and EDMC ZIP have been built, verified and tested in game. GitHub publication is pending. Existing v1.0.4 artifacts remain untouched; stable-channel update checks recognize v1.0.5 once it is published.
+**v1.0.5** is the published stable release. This branch contains the **v1.0.6** release candidate. See the candidate notes for the three Windows packages and the upgrade from v1.0.5.
 
 This project includes two connected tools for **Elite Dangerous**:
 
@@ -82,7 +84,7 @@ This combines **where to search** with **what the system must contain** in a sin
 
 ## Hotspots Finder EDMC Plugin
 
-The **Hotspots Finder EDMC Plugin**, displayed inside EDMC as **Hotspots Finder Deposits Companion**, is the in-game Community Deposits companion to the desktop Finder.
+The **Hotspots Finder EDMC Plugin**, shown in the main EDMC panel as **Alliance Community Deposits**, is the in-game Community Deposits companion to the desktop Finder.
 
 It is designed for the actions that are most useful while Elite Dangerous is running:
 
@@ -121,7 +123,11 @@ Documentation: **[Hotspots Finder EDMC Plugin](docs/EDMC_COMPANION.md)** · **[P
 
 ## Community Deposits
 
+Access to the restricted Alliance Community Deposits service is **only for verified Mahon pledged CMDRs**. Standalone searches use their documented data sources. See [Community Deposits](docs/COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).
+
 Access is restricted to authorized users with a valid API key. **Read** permits browsing/tracking; **Write** permits bookmark sync and direct EDMC Status Reports. Configure the Commander's key in Finder Settings or EDMC's Configure Community API Keys. Inputs are masked and Windows Credential Manager storage is shared; changing the key rechecks cached permissions without restarting.
+
+In Finder Settings > Community Deposits, choose a saved Commander to switch immediately. Type a name and click Save to add or correct it. Finder remembers the selected name and uses only that Commander's credential and bookmarks for Sync.
 
 The **Alliance Community Deposits** filter starts from Settings' Default Max Ly. Changes to the default apply immediately; editing the filter alone does not save that preference. The maximum is **100 Ly**. There is no Load All command; ordinary searches follow authenticated cursor pages.
 
@@ -153,6 +159,8 @@ Read more: **[Community Deposits documentation](docs/COMMUNITY_DEPOSITS.md)**
 
 ## RhinoSpotter integration
 
+RhinoSpotter is an independent project developed by Fumlop and is not affiliated with ED Hotspots Finder.
+
 Community deposit collection is integrated with **[RhinoSpotter](https://github.com/Fumlop/EDRhinoSpotter)**, an independent EDMC plugin developed by **Fumlop** for Elite Dangerous surface mining.
 
 RhinoSpotter can record planetary mining locations and related information while a commander is exploring the surface. ED Hotspots Finder can use compatible locally recorded discoveries as a contribution source for the Community Deposits database.
@@ -165,15 +173,27 @@ RhinoSpotter is a separate project and is not bundled with ED Hotspots Finder.
 
 Read more: **[RhinoSpotter integration](docs/RHINOSPOTTER.md)**
 
+## Frontier credits
+
+Elite Dangerous artwork used by the Finder includes the Alliance/Mahon logo.
+
+ED Hotspots Finder – Rings & Planets was created using assets and imagery from Elite Dangerous, with the permission of Frontier Developments plc, for non-commercial purposes. It is not endorsed by nor reflects the views or opinions of Frontier Developments and no employee of Frontier Developments was involved in the making of it.
+
+[Frontier's Elite Dangerous media usage rules](https://forums.frontier.co.uk/threads/elite-dangerous-media-usage-rules.510879/)
+
+Verification of Frontier's media usage rules for the Alliance/Mahon logo remains open for this release candidate.
+
 ## Quick start
 
-To update from v1.0.4, close Finder/EDMC first. Keep the existing EDHF_Community_Navigator folder name and replace its package files rather than installing a second version-named plugin. Preserve settings, Windows credentials, fingerprints and pending state. Install the Finder EXE separately and update Open Finder's configured executable if needed. Never copy smoke profiles or synthetic credentials into the normal installation.
+Use the [Finder installation guide](docs/FINDER_INSTALLATION.md) for the portable Windows application. The [EDMC companion guide](docs/EDMC_COMPANION.md) covers its alternative Windows setup and manual ZIP.
+
+When v1.0.6 is available, follow the [EDMC migration guide](docs/EDMC_COMPANION.md#upgrade-from-v105) before installing it from either package. Install the Finder EXE separately and update the configured Open Finder path if needed.
 
 Both downloads are available from the same **GitHub Release**.
 
 **ED Hotspots Finder - Rings & Planets**
 
-1. When the stable release is published, download **ED-Hotspots-Finder-Rings-and-Planets-v1.0.5.exe** from the stable release.
+1. When v1.0.6 is published, download **ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe** from the stable release.
 2. Run the executable.
 3. Enter one or more systems in **System Input**, or leave it empty and configure **System Filters**.
 4. Enable **Hotspots**, **Planets** and/or **Community Deposits** as needed.
@@ -184,7 +204,9 @@ Python is not required for the public Windows build.
 
 **Hotspots Finder EDMC Plugin**
 
-1. When published, manually download **Hotspots-Finder-EDMC-Plugin-v1.0.5.zip** from the same stable release.
+Use the Windows setup or follow the ZIP steps below. The setup installs the EDMC companion only. [Installation and rollback guide](docs/EDMC_COMPANION.md#install-with-the-windows-setup)
+
+1. When published, manually download **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip** from the same stable release.
 2. Extract the ZIP into:
 
 ```text
@@ -194,13 +216,17 @@ Python is not required for the public Windows build.
 3. Confirm that this file exists:
 
 ```text
-%LOCALAPPDATA%\EDMarketConnector\plugins\EDHF_Community_Navigator\load.py
+%LOCALAPPDATA%\EDMarketConnector\plugins\EDHF_Alliance_Community_Deposits\load.py
 ```
 
 4. Restart EDMarketConnector completely.
 5. Use **Scan System** to check Community Deposits in your current system, **Open Deposits** to reopen cached results and **Start Tracking** to navigate to a selected deposit.
 6. Install RhinoSpotter 5.1+ if you also want to use **Sync Bookmarks** and contribute your discoveries to the shared Community Deposits database.
 7. Use **Open Finder** from EDMC to launch the desktop application directly once you set the folder.
+
+**Support Systems**
+
+With a Reference system set, enable **Support Systems** in System Filters to find Fortified systems up to 20 LY and Strongholds up to 30 LY. Faction and Power can narrow those results. Turning Support Systems off restores the previous Max LY and Power states selections.
 
 **System Input and normalization**
 
@@ -305,19 +331,20 @@ python -m pip install pyinstaller
 build_windows_v8.bat
 ```
 
-The internal build files still use **v8** in their filenames because that was the final development iteration before the first public release. Public versioning started at **v1.0.0**; the current release line is **v1.0.5**.
+The internal build files still use **v8** in their filenames because that was the final development iteration before the first public release. Public versioning started at **v1.0.0**; the development branch targets **v1.0.6**.
 
 The build uses `HotspotsFinder-v8.spec`, bundles `app.ico`, `ED_Hotspots_Finder.png` and the original transparent `Mahon_logo.png`, and uses `hotspots_finder_gui_v8_final.py` as the entry point. The GitHub Release publishes the standalone executable with the public version in its filename.
 
-Verified release artifacts prepared for publication:
+Expected release files after final verification. Run `build_companion_release.ps1 -IncludeInstaller` with Inno Setup 7 for the two companion packages. The same staged payload goes into both formats.
 
 ```text
-release\v1.0.5\ED-Hotspots-Finder-Rings-and-Planets-v1.0.5.exe
-release\v1.0.5\Hotspots-Finder-EDMC-Plugin-v1.0.5.zip
-release\v1.0.5\SHA256.txt
+release\v1.0.6\ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe
+release\v1.0.6\Hotspots-Finder-EDMC-Plugin-v1.0.6.zip
+release\v1.0.6\Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe
+release\v1.0.6\SHA256.txt
 ```
 
-`build-v1.0.5` and `dist-v1.0.5` are isolated build intermediates. `release_manifest.json` lists 24 Finder modules, 11 shared modules, 20 EDMC modules and three graphics resources. Packaging excludes tests, smoke fixtures, credentials and personal data. Existing `release/v1.0.4/` files are not overwritten. The displayed version is v1.0.5; Windows numeric metadata is 1.0.5.0, string version is 1.0.5 and the prerelease flag is cleared. Build commands require a later authorized phase.
+`build-v1.0.6` and `dist-v1.0.6` are isolated build intermediates. `release_manifest.json` lists 24 Finder modules, 11 shared modules, 20 EDMC modules and three graphics resources. Packaging excludes tests, smoke fixtures, credentials and personal data. Existing `release/v1.0.4/` files are not overwritten. The displayed version is v1.0.6; Windows numeric metadata is 1.0.6.0, string version is 1.0.6 and the prerelease flag is cleared. Build commands require a later authorized phase.
 
 The backend legacy cartel importer and standalone uploader have been removed; the active Finder RhinoSpotter modules remain required. Backend migration and deploy verification are separate from client packaging.
 
@@ -341,10 +368,13 @@ The backend legacy cartel importer and standalone uploader have been removed; th
 
 **Privacy and network access**
 
+See the [privacy policy](docs/PRIVACY.md) for local storage and data sent to services.
+
 
 The application may make network requests to:
 
 - **Spansh** for Elite Dangerous system/body data and system-name resolution.
+- **GitHub Releases** for update checks.
 - **ED Alliance Community Deposits** for community deposit retrieval and RhinoSpotter report synchronization.
 
 Application settings remain local in `%APPDATA%\HotspotsFinder\config.json`. RhinoSpotter delta-sync state is also stored locally in `%APPDATA%\HotspotsFinder\rhinospotter_sync_state.json`; the cache stores synchronization metadata and hashes rather than a second copy of bookmark coordinates.
@@ -361,3 +391,5 @@ Application settings remain local in `%APPDATA%\HotspotsFinder\config.json`. Rhi
 ED Hotspots Finder - Rings & Planets is released under the **GNU General Public License v3.0 (GPL-3.0)**.
 
 See [LICENSE](LICENSE) for the full license text.
+
+[v1.0.6 release notes](docs/RELEASE_v1.0.6.md) · [Previous releases and published checksums](RELEASE_NOTES.md)

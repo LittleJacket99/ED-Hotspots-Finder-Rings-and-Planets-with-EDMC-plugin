@@ -1,4 +1,4 @@
-# Alliance Community Deposits — v1.0.5
+# Alliance Community Deposits — v1.0.6
 
 Community Deposits is a shared catalog of planetary surface deposits. Access is restricted to authorized users with a valid API key. Read permits browsing and tracking; Write permits contribution and direct status reports. Finder and EDMC share Commander-specific Windows Credential Manager storage. Credentials are never included in downloads.
 
@@ -34,8 +34,18 @@ Status shows Active, or Depleted with UTC calendar-day age for a precise valid t
 
 ## Geographic matching and tracking
 
-Canonical system/body/coordinates and planet radius drive shared-deposit tracking. Nearby matching within 100 metres and concurrent duplicate protections remain. Missing technical metadata can only be completed under the existing ownership guards; existing shared metadata cannot be arbitrarily replaced by another Commander. Incomplete individual historical reports do not replace canonical tracker coordinates.
+Canonical system/body/coordinates and planet radius drive shared-deposit tracking. Nearby matching within 150 metres (inclusive) and concurrent duplicate protections remain. Missing technical metadata can only be completed under the existing ownership guards; existing shared metadata cannot be arbitrarily replaced by another Commander. Incomplete individual historical reports do not replace canonical tracker coordinates.
+
+## Coordinated backend release
+
+The following changes were validated on staging. They require the coordinated backend deployment with migrations 0008–0011 before they apply in production.
+
+- Rigs are derived from eligible report votes. Administrative corrections can protect a reviewed value from earlier observations.
+- Eligible, newer reports can correct canonical Location, mineral or Density under ownership, compatibility and collision checks. A correction can be rejected without changing the existing deposit.
+- An eligible report can move to an existing compatible deposit. A source deposit with no remaining reports can be retired and excluded from the catalog.
+
+Client Sync Pending can show a concise API reason for an individual refusal. See [Sync troubleshooting](../SYNC_TROUBLESHOOTING.md).
 
 ## Stable distribution
 
-v1.0.5 is prepared for stable distribution. Install the desktop EXE and/or EDMC ZIP when published. Backend v1.0.5 and migrations 0004/0005 are already deployed and verified; client installation does not run migrations. Legacy importer/uploader tools are unsupported. See [RhinoSpotter integration](RHINOSPOTTER.md) and [EDMC guide](EDMC_COMPANION.md).
+For the v1.0.6 client, follow the [EDMC migration guide](EDMC_COMPANION.md#upgrade-from-v105). The deployed Community Deposits API and existing local state remain compatible.

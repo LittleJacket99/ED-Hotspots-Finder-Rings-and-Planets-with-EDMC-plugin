@@ -294,27 +294,20 @@ class FinderV8PolishApp(FinderV8LogLayoutApp):
         )
 
         self._muted_label(parent, "Planet types", x=7, y=45)
+        self._muted_label(parent, "Volcanism", x=128, y=45)
+        for row, (name, value) in enumerate(self.volcanism_vars.items()):
+            self._place_check(parent, name, value, x=128, y=62 + row * 19, width=112, height=18)
 
-        left = (
+        for row, (key, label) in enumerate((
             ("metal rich", "Metal Rich"),
             ("high metal content", "HMC"),
             ("rocky", "Rocky"),
-        )
-        right = (
             ("rocky ice", "Rocky Ice"),
             ("icy", "Icy"),
-        )
-
-        for row, (key, label) in enumerate(left):
+        )):
             self._place_check(
                 parent, label, self.planet_type_vars[key],
                 x=7, y=62 + row * 19, width=118, height=18
-            )
-
-        for row, (key, label) in enumerate(right):
-            self._place_check(
-                parent, label, self.planet_type_vars[key],
-                x=128, y=62 + row * 19, width=112, height=18
             )
 
     def _build_community_box(self, parent):
@@ -405,11 +398,11 @@ class FinderV8PolishApp(FinderV8LogLayoutApp):
             lambda _e: self._refresh_system_count(),
         )
 
-        tk.Label(
+        self._system_input_help = tk.Label(
             parent,
             text=(
                 "Set input and filters to find matches.\n"
-                "Leave empty to find matches using System Filters."
+                "Leave empty to use System Filters."
             ),
             bg=PANEL,
             fg=COLORS["muted"],
@@ -417,7 +410,8 @@ class FinderV8PolishApp(FinderV8LogLayoutApp):
             anchor="nw",
             wraplength=205,
             font=("Segoe UI", 8),
-        ).place(x=9, y=361, width=207, height=55)
+        )
+        self._system_input_help.place(x=9, y=361, width=207, height=55)
 
     def _build_system_filter_boxes(self):
         self._build_labeled_entry(

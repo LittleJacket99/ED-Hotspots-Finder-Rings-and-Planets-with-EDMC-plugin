@@ -1,6 +1,6 @@
-# RhinoSpotter integration — v1.0.5
+# RhinoSpotter integration — v1.0.6
 
-RhinoSpotter is independently developed by **Fumlop**: https://github.com/Fumlop/EDRhinoSpotter. It is not bundled, modified or owned by this project. Install it separately for bookmark synchronization; community browsing/tracking/direct EDMC reporting do not require a bookmark.
+RhinoSpotter is independently developed by **Fumlop**: https://github.com/Fumlop/EDRhinoSpotter. It is not affiliated with ED Hotspots Finder and is distributed separately. Install it separately for bookmark synchronization; community browsing/tracking/direct EDMC reporting do not require a bookmark.
 
 ## Sources and timestamps
 
@@ -34,6 +34,8 @@ Direct-event retry is separate: Status Report → Retry pending Status Report ke
 
 ## Installation and updates
 
-Install the v1.0.5 stable packages when published; keep the EDHF_Community_Navigator folder name, settings, credential targets, fingerprints and pending files. Stable-channel update checks detect v1.0.5 from v1.0.4. Legacy backend import/uploader tools are unsupported; Finder retains rhinospotter_sync.py and rhinospotter_sync_service.py.
+For the v1.0.6 client, follow the [EDMC migration guide](EDMC_COMPANION.md#upgrade-from-v105). The deployed Community Deposits API and existing local state remain compatible.
 
 See [Community Deposits](COMMUNITY_DEPOSITS.md) for catalog/state semantics and [EDMC Companion](EDMC_COMPANION.md) for commands.
+
+For Sync Pending reasons and recovery, see [Sync troubleshooting](../SYNC_TROUBLESHOOTING.md). [Community Deposits](COMMUNITY_DEPOSITS.md#coordinated-backend-release) distinguishes the staging-validated backend changes from the production service.

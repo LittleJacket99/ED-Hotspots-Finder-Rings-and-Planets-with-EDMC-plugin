@@ -13,25 +13,25 @@ from typing import Any
 from config import appname, config
 from theme import theme
 
-from EDHF_Community_Navigator.community_api import fetch_system_deposits
-from EDHF_Community_Navigator.api_credentials import store_api_key
-from EDHF_Community_Navigator.navigator import NavigatorOverlay
-from EDHF_Community_Navigator.results_window import DepositsWindow, theme_colours
-from EDHF_Community_Navigator.update_checker import check_for_update
-from EDHF_Community_Navigator.rhinospotter_client import (
+from EDHF_Alliance_Community_Deposits.community_api import fetch_system_deposits
+from EDHF_Alliance_Community_Deposits.api_credentials import store_api_key
+from EDHF_Alliance_Community_Deposits.deposit_tracker import DepositTrackerOverlay
+from EDHF_Alliance_Community_Deposits.results_window import DepositsWindow, theme_colours
+from EDHF_Alliance_Community_Deposits.update_checker import check_for_update
+from EDHF_Alliance_Community_Deposits.rhinospotter_client import (
     RhinoSpotterNotInstalled,
     confirm_sync,
     preview_sync,
 )
-from EDHF_Community_Navigator.sync_preview_dialog import show_sync_preview
-from EDHF_Community_Navigator.message_label import MessageLabel
-from EDHF_Community_Navigator.dialog_layout import DialogBody
-from EDHF_Community_Navigator.section_order import SectionOrder, attach_tooltip
+from EDHF_Alliance_Community_Deposits.sync_preview_dialog import show_sync_preview
+from EDHF_Alliance_Community_Deposits.message_label import MessageLabel
+from EDHF_Alliance_Community_Deposits.dialog_layout import DialogBody
+from EDHF_Alliance_Community_Deposits.section_order import SectionOrder, attach_tooltip
 
 
-VERSION = "1.0.5"
-PLUGIN_NAME = "Hotspots Finder Deposits Companion"
-WORKER_EVENT = "<<EDHFCommunityNavigatorWorker>>"
+VERSION = "1.0.6"
+PLUGIN_NAME = "Alliance Community Deposits"
+WORKER_EVENT = "<<EDHFAllianceCommunityDepositsWorker>>"
 NAV_X_KEY = "edhf_community_navigator_x"
 NAV_Y_KEY = "edhf_community_navigator_y"
 FINDER_EXE_KEY = "edhf_finder_exe_path"
@@ -45,7 +45,7 @@ _status: tk.Label | None = None
 _sync_button: tk.Label | None = None
 _scan_button: tk.Label | None = None
 _open_button: tk.Label | None = None
-_navigator: NavigatorOverlay | None = None
+_deposit_tracker: DepositTrackerOverlay | None = None
 _results_window: DepositsWindow | None = None
 _credentials_window: tk.Toplevel | None = None
 
@@ -72,11 +72,12 @@ def plugin_start3(plugin_dir: str) -> str:
     global _plugin_dir
     _plugin_dir = plugin_dir
     logger.info("Starting %s v%s", PLUGIN_NAME, VERSION)
-    return PLUGIN_NAME
+    # EDMC adds parentheses when the hook name differs from the folder.
+    return plugin_name
 
 
 def plugin_app(parent: tk.Frame) -> tk.Frame:
-    global _frame, _status, _sync_button, _scan_button, _open_button, _navigator, _section_order
+    global _frame, _status, _sync_button, _scan_button, _open_button, _deposit_tracker, _section_order
 
     frame = tk.Frame(parent)
     _frame = frame
@@ -92,11 +93,11 @@ def plugin_app(parent: tk.Frame) -> tk.Frame:
     if nav_y <= 0:
         nav_y = 120
 
-    _navigator = NavigatorOverlay(
+    _deposit_tracker = DepositTrackerOverlay(
         parent,
         initial_x=nav_x,
         initial_y=nav_y,
-        on_position_changed=_save_navigator_position,
+        on_position_changed=_save_tracker_position,
     )
 
     heading_row = tk.Frame(frame)
@@ -197,7 +198,7 @@ def _make_action_button(
     return button
 
 
-def _save_navigator_position(x: int, y: int) -> None:
+def _save_tracker_position(x: int, y: int) -> None:
     # Store only the overlay position under plugin-specific keys.
     config.set(NAV_X_KEY, int(x))
     config.set(NAV_Y_KEY, int(y))
@@ -282,8 +283,8 @@ def plugin_stop() -> None:
     if _section_order is not None:
         _section_order.close()
 
-    if _navigator is not None:
-        _navigator.destroy()
+    if _deposit_tracker is not None:
+        _deposit_tracker.destroy()
 
     if _frame is not None:
         try:
@@ -348,8 +349,8 @@ def dashboard_entry(
     if entry.get("BodyName"):
         _current_body = entry.get("BodyName")
 
-    if _navigator is not None:
-        _navigator.update_status(
+    if _deposit_tracker is not None:
+        _deposit_tracker.update_status(
             entry,
             current_system=_current_system,
             current_body=_current_body,
@@ -357,7 +358,7 @@ def dashboard_entry(
 
 
 def _status_commander_key(commander):
-    from EDHF_Community_Navigator.community_api import commander_identity
+    from EDHF_Alliance_Community_Deposits.community_api import commander_identity
     return commander_identity(commander)
 
 
@@ -375,7 +376,7 @@ def _set_report_commander(commander):
 def _has_pending_status_report():
     if not _current_commander:
         return False
-    from EDHF_Community_Navigator.status_reports import load_pending
+    from EDHF_Alliance_Community_Deposits.status_reports import load_pending
     try:
         return load_pending(_current_commander) is not None
     except Exception:
@@ -384,14 +385,14 @@ def _has_pending_status_report():
 
 
 def _status_report_available(commander, generation):
-    from EDHF_Community_Navigator.api_credentials import get_api_key
+    from EDHF_Alliance_Community_Deposits.api_credentials import get_api_key
     return (generation == _commander_generation and _status_commander_key(commander) == _status_commander_key(_current_commander)
             and _status_report_inflight is None and _cached_status_report_allowed and bool(get_api_key(commander)))
 
 
 def _start_status_report(commander, generation, record=None, state=None):
     global _status_report_inflight
-    from EDHF_Community_Navigator.status_reports import load_pending, prepare_operation
+    from EDHF_Alliance_Community_Deposits.status_reports import load_pending, prepare_operation
     if not _status_report_available(commander, generation):
         return
     try:
@@ -419,7 +420,7 @@ def _start_status_report(commander, generation, record=None, state=None):
 
 
 def _status_report_worker(commander, generation):
-    from EDHF_Community_Navigator.status_reports import submit_pending, StatusReportError
+    from EDHF_Alliance_Community_Deposits.status_reports import submit_pending, StatusReportError
     try:
         event = submit_pending(commander)
     except StatusReportError as exc:
@@ -442,14 +443,14 @@ def _handle_status_report_result(payload):
         # Release availability, without applying the old session's data/message.
         if _results_window is not None and _status_report_inflight is None:
             _results_window.report_busy = False
-            from EDHF_Community_Navigator.status_reports import load_pending
+            from EDHF_Alliance_Community_Deposits.status_reports import load_pending
             try:
                 _results_window.pending = load_pending(_current_commander)
             except Exception:
                 _results_window.report_busy = True
             _results_window.refresh_report_controls()
         return
-    from EDHF_Community_Navigator.status_reports import load_pending, pending_report_message
+    from EDHF_Alliance_Community_Deposits.status_reports import load_pending, pending_report_message
     if event and _cached_deposits is not None:
         for record in _cached_deposits:
             if record.get("id") == event["deposit_id"]:
@@ -1006,7 +1007,7 @@ def _show_deposits_window(
 
     commander = (_current_commander or "").strip()
     generation = _commander_generation
-    from EDHF_Community_Navigator.status_reports import load_pending, pending_report_message
+    from EDHF_Alliance_Community_Deposits.status_reports import load_pending, pending_report_message
     pending_error = False
     try:
         pending = load_pending(commander) if commander else None
@@ -1032,17 +1033,17 @@ def _show_deposits_window(
 
 
 def _track_record(record: dict[str, Any], system: str) -> None:
-    if _navigator is None:
+    if _deposit_tracker is None:
         return
 
     enriched = dict(record)
     enriched.setdefault("system", system)
-    _navigator.start(enriched, current_system=_current_system)
+    _deposit_tracker.start(enriched, current_system=_current_system)
 
     # Apply the most recent Status.json snapshot immediately. Without this,
     # a newly recreated HUD had to wait for the next dashboard_entry event.
     if _last_dashboard_status is not None:
-        _navigator.update_status(
+        _deposit_tracker.update_status(
             _last_dashboard_status,
             current_system=_current_system,
             current_body=_current_body,

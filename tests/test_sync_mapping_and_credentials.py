@@ -7,12 +7,12 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
-from edmc_plugin.EDHF_Community_Navigator import api_credentials
-from edmc_plugin.EDHF_Community_Navigator import rhinospotter_client
-from edmc_plugin.EDHF_Community_Navigator import sync_state_lock
+from edmc_plugin.EDHF_Alliance_Community_Deposits import api_credentials
+from edmc_plugin.EDHF_Alliance_Community_Deposits import rhinospotter_client
+from edmc_plugin.EDHF_Alliance_Community_Deposits import sync_state_lock
 import rhinospotter_sync
 import rhinospotter_sync_service
-from edmc_plugin.EDHF_Community_Navigator import rhinospotter_client as plugin_sync
+from edmc_plugin.EDHF_Alliance_Community_Deposits import rhinospotter_client as plugin_sync
 
 
 BASE = {

@@ -1,10 +1,23 @@
-# Hotspots Finder Deposits Companion — v1.0.5
+# Alliance Community Deposits - v1.0.6
 
-EDMarketConnector plugin for ED Hotspots Finder - Rings & Planets. This source tree prepares **v1.0.5 stable**; no packages are built or published by this preparation. Existing v1.0.4 packages remain historical artifacts.
+EDMarketConnector plugin for ED Hotspots Finder - Rings & Planets.
 
 ## Installation and update from v1.0.4
 
-Use the future **Hotspots-Finder-EDMC-Plugin-v1.0.5.zip**, not the Finder EXE. Close EDMC, extract the package, and replace the files in the existing **EDHF_Community_Navigator** plugin folder under `%LOCALAPPDATA%\EDMarketConnector\plugins\`. Keep that folder name; do not install a second version-named plugin alongside it. Restart EDMC. Retain existing configuration, credentials, sync cache and pending files; do not copy an isolated smoke profile into the normal installation.
+The main EDMC panel is **Alliance Community Deposits**. EDMC 6.1.2 shows **EDHF_Alliance_Community_Deposits v. 1.0.6** in Settings > Plugins. EDMC adds the hook name in parentheses when it differs from the folder name.
+
+The optional **Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe** installs only this plugin. Confirm EDMC's active plugin directory and close EDMC completely. Setup backs up recognized previous copies outside the plugin directory. For setup-to-ZIP, move the installed folder out of the plugin directory before placing the ZIP folder there. To remove the companion, move its folder out while EDMC is closed.
+
+## Upgrade from v1.0.5
+
+1. Find the active plugin directory in EDMC Settings > Plugins, then close EDMC and Finder. Use the configured directory if it differs from the default.
+2. Extract **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip** to a staging directory outside the active plugin directory. Verify that **EDHF_Alliance_Community_Deposits/load.py** is present.
+3. Move **EDHF_Community_Navigator** to a code backup directory outside the active plugin directory. If both companion folders already exist, resolve the duplicate before restarting EDMC.
+4. Move the prepared **EDHF_Alliance_Community_Deposits** folder into the active plugin directory. Confirm it is the only copy of this companion, then restart EDMC. For a clean install, skip the old-folder backup.
+5. To roll back, close EDMC, move the new folder out of the active plugin directory, and restore the backup under its original folder name before restarting.
+
+Preserve EDMC settings, Windows credentials, %APPDATA%\HotspotsFinder (including Sync state and Pending reports), and the adjacent RhinoSpotter plugin. The setup EXE follows the same staging, backup and single-plugin transition.
+
 
 The desktop EXE is installed separately and can be selected for **Open Finder**. RhinoSpotter is a separate plugin by Fumlop and is required only for Sync Bookmarks, not for community browsing, tracking or direct Status Reports.
 
@@ -44,6 +57,8 @@ Shared state comes from retained valid depletion evidence or explicit direct rep
 
 ## Updates and packaging
 
-Automatic checks use GitHub's latest stable release and recognize v1.0.5 as newer than v1.0.4 or the previous beta candidate. Prereleases and drafts are not offered. Neither checker downloads or installs updates automatically. Existing v1.0.4 packages must not be relabeled or reused as v1.0.5.
+Automatic checks use the latest stable GitHub release and detect the companion version from the versioned ZIP asset name.
 
-`build_companion_release.ps1` is prepared to package the 20 modules declared in `release_manifest.json`, this README and LICENSE only. It keeps the installation folder name and writes solely to `release/v1.0.5/`. Smoke guards, synthetic plugins, caches, personal configuration, keys, tests and admin tools are excluded.
+`build_companion_release.ps1` is prepared to package the 20 modules declared in `release_manifest.json`, this README and LICENSE only. It stages the EDHF_Alliance_Community_Deposits folder and writes to `release/v1.0.6/`. Smoke guards, synthetic plugins, caches, personal configuration, keys, tests and admin tools are excluded.
+
+Use the same packaging script with **-IncludeInstaller** to build both packages from the checked staging payload with Inno Setup 7.

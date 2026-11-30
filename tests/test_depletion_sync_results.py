@@ -7,9 +7,9 @@ from typing import Any
 import unittest
 from unittest.mock import Mock, patch
 import rhinospotter_sync_service as finder
-from edmc_plugin.EDHF_Community_Navigator import rhinospotter_client as edmc
-from edmc_plugin.EDHF_Community_Navigator.sync_plan import build_sync_plan, record_fingerprint
-from edmc_plugin.EDHF_Community_Navigator.batch_protocol import sync_failure_text
+from edmc_plugin.EDHF_Alliance_Community_Deposits import rhinospotter_client as edmc
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_plan import build_sync_plan, record_fingerprint
+from edmc_plugin.EDHF_Alliance_Community_Deposits.batch_protocol import sync_failure_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,16 +69,16 @@ class DepletionSyncResultsTests(unittest.TestCase):
         self.assertNotIn("synchronization completed", text)
 
     def test_real_edmc_summary_reports_partial_sync_and_cache_errors(self):
-        path = ROOT / "edmc_plugin/EDHF_Community_Navigator/load.py"
+        path = ROOT / "edmc_plugin/EDHF_Alliance_Community_Deposits/load.py"
         tree = ast.parse(path.read_text(encoding="utf-8-sig"))
         method = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_handle_sync_ok")
         busy = Mock()
         scope = dict(Any=Any, _cached_deposits=None, _current_system=None, _set_busy=busy,
-                     __name__="edmc_plugin.EDHF_Community_Navigator.fixture", __package__="edmc_plugin.EDHF_Community_Navigator")
+                     __name__="edmc_plugin.EDHF_Alliance_Community_Deposits.fixture", __package__="edmc_plugin.EDHF_Alliance_Community_Deposits")
         exec(compile(ast.Module(body=[method], type_ignores=[]), "fixture", "exec"), scope)
         scope[method.name]({"records_sent": 2, "errors": 1, "failure_codes": {"STALE_UPDATE": 1}})
         self.assertIn("Pending", busy.call_args.args[1])
-        self.assertIn("Synced", busy.call_args.args[1])
+        self.assertIn("Confirmed", busy.call_args.args[1])
         self.assertIn("not saved", sync_failure_text({"state_error": "private fixture detail"}))
         self.assertNotIn("private fixture detail", sync_failure_text({"state_error": "private fixture detail"}))
 

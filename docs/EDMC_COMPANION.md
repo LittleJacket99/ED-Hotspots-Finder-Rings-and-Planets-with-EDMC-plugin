@@ -1,12 +1,32 @@
-# EDMC Companion — v1.0.5
+# EDMC Companion - v1.0.6
 
-The in-game plugin is **Hotspots Finder Deposits Companion**. Finder and EDMC use the same protected Community Deposits service; the desktop EXE and EDMC ZIP are separate downloads. This source tree prepares v1.0.5 stable; packages are not built or published by source preparation.
+The main EDMC panel is **Alliance Community Deposits**. EDMC 6.1.2 shows **EDHF_Alliance_Community_Deposits v. 1.0.6** in Settings > Plugins. EDMC adds the hook name in parentheses when it differs from the folder name.
 
-## Installation and packaging
+Choose either the per-user Windows setup or the manual ZIP. Both deploy the same companion payload. The portable Finder EXE is a separate download.
 
-Close EDMC and replace the existing `EDHF_Community_Navigator` folder's files with the future `Hotspots-Finder-EDMC-Plugin-v1.0.5.zip` contents. Keep one plugin folder with that name. Retain settings, Windows credentials, normal sync fingerprints and separate pending-event files; do not install smoke fixtures. Restart EDMC after replacing code. See the [plugin guide](../edmc_plugin/EDHF_Community_Navigator/README.md) for the full workflow.
+## Upgrade from v1.0.5
 
-Future packaging uses `build_companion_release.ps1` and the explicit 20-module allowlist in `release_manifest.json`. It includes README/LICENSE and excludes arbitrary extra files. Both future artifacts and SHA256.txt go in `release/v1.0.5/`; existing v1.0.4 artifacts remain untouched. No build or publication is part of source preparation.
+1. Find the active plugin directory in EDMC Settings > Plugins, then close EDMC and Finder. Use the configured directory if it differs from the default.
+2. Extract **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip** to a staging directory outside the active plugin directory. Verify that **EDHF_Alliance_Community_Deposits/load.py** is present.
+3. Move **EDHF_Community_Navigator** to a code backup directory outside the active plugin directory. If both companion folders already exist, resolve the duplicate before restarting EDMC.
+4. Move the prepared **EDHF_Alliance_Community_Deposits** folder into the active plugin directory. Confirm it is the only copy of this companion, then restart EDMC. For a clean install, skip the old-folder backup.
+5. To roll back, close EDMC, move the new folder out of the active plugin directory, and restore the backup under its original folder name before restarting.
+
+Preserve EDMC settings, Windows credentials, %APPDATA%\HotspotsFinder (including Sync state and Pending reports), and the adjacent RhinoSpotter plugin. The setup EXE follows the same staging, backup and single-plugin transition.
+
+## Install with the Windows setup
+
+Run **Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe** as the Windows user who runs EDMC. Confirm the plugin directory shown by Setup. It checks the EDMC TOML configuration first and consults the legacy registry when the TOML is absent. If detection cannot establish a reliable destination, verify it in the wizard. The suggested default is %LOCALAPPDATA%\EDMarketConnector\plugins. Custom paths on local drives are supported. Close EDMC completely, including its tray icon, before proceeding.
+
+Setup stages the payload and moves recognised previous companion folders to a dated **EDHF-companion-backup** directory beside the plugin directory. The installer shows or logs the backup location. A failed replacement restores moved folders where Windows permits it. If automatic recovery reports an error or Setup was interrupted, keep EDMC closed and review the backup before moving any folders. Restore only one companion folder to the active plugin directory. If an installation previously had both folder names, choose the version to restore.
+
+To switch from setup to ZIP, close EDMC, move the installed companion folder to a backup outside the plugin directory and place the verified ZIP folder in its place. Setup deploys only the companion folder. To remove it, move that folder out of the active plugin directory with EDMC closed. Setup has no registered uninstaller, so a manual ZIP upgrade can replace the setup files without leaving a stale uninstall entry.
+
+## Build the packages locally
+
+Run **build_companion_release.ps1** for the ZIP or pass **-IncludeInstaller** for both packages. Install Inno Setup 7 using the official download page and pass **-IsccPath** if the compiler is outside the standard directories. The **-OutputDirectory** option supports isolated verification. Both formats use the manifest's 20 modules plus README and LICENSE from the same staging directory. Verify the hashes in SHA256.txt before installing.
+
+[Official Inno Setup downloads](https://jrsoftware.org/isdl.php)
 
 ## Commands and credentials
 
@@ -24,10 +44,10 @@ A new confirmed click creates a new UUID/event, even for the same state. A techn
 
 ## Sync and shared state
 
-Bookmark requests contain at most five reports. Synced is confirmed/previously confirmed unchanged; Skipped is a definite source/validation rejection; Pending is recoverable or uncertain. Bookmark recovery uses Sync Bookmarks; direct-event recovery uses the Status Report menu. Failed source versions are not silently counted as successful. Source timestamps and stable identity are preserved, including RhinoSpotter 6.6.0 nullable updated_at.
+Bookmark requests contain at most five reports. Synced is confirmed/previously confirmed unchanged; Skipped is a definite source/validation rejection; Pending is recoverable or uncertain. Bookmark recovery uses Sync Bookmarks; direct-event recovery uses the Status Report menu. Failed source versions are not silently counted as successful. Sync Pending shows a concise reason where available. See [Sync troubleshooting](../SYNC_TROUBLESHOOTING.md). Source timestamps and stable identity are preserved, including RhinoSpotter 6.6.0 nullable updated_at.
 
 Individual snapshots never substitute for direct Active observations. The Worker preserves legacy baseline and monotonic verified depletion separately, resolving shared Active/Depleted with valid depletion times and explicit recorded_at events. Neither Sync time nor updated_at alone ranks shared observations. There is no automatic regeneration. Status uses calendar-day UTC age for precise dates and the original date for partial historical references.
 
 ## Update channel
 
-Automatic checks use GitHub's latest stable release and recognize v1.0.5 as newer than v1.0.4 or the previous beta candidate. Prereleases and drafts are not offered. Neither checker downloads or installs updates automatically. Existing v1.0.4 packages must not be relabeled or reused as v1.0.5.
+Automatic checks use the latest stable GitHub release. EDMC identifies companion updates from the versioned ZIP asset name.

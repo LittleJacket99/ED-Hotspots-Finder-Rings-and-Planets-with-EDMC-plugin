@@ -21,8 +21,11 @@ class MessageLabel(tk.Label):
         self.bind("<Configure>", self._resize_message, add="+")
 
     def _resize_message(self, event):
+        self.set_wrap_width(event.width)
+
+    def set_wrap_width(self, width):
         padding = sum(self.winfo_pixels(self.cget(key)) for key in ("padx", "borderwidth", "highlightthickness"))
-        available = max(1, event.width - 2 * padding)
+        available = max(1, width - 2 * padding)
         if available != self._wrap_width:
             self._wrap_width = available
             # No geometry(), update(), idle loop or height-driven resize.

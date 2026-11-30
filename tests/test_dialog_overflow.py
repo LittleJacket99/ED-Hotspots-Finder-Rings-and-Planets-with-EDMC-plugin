@@ -3,10 +3,10 @@ import tkinter as tk
 from unittest.mock import patch
 import unittest
 
-from edmc_plugin.EDHF_Community_Navigator.dialog_layout import DialogBody
-from edmc_plugin.EDHF_Community_Navigator.message_label import MessageLabel
-from edmc_plugin.EDHF_Community_Navigator.edmc_sync_dialog import skipped_messages
-from edmc_plugin.EDHF_Community_Navigator.sync_preview_dialog import show_sync_preview
+from edmc_plugin.EDHF_Alliance_Community_Deposits.dialog_layout import DialogBody
+from edmc_plugin.EDHF_Alliance_Community_Deposits.message_label import MessageLabel
+from edmc_plugin.EDHF_Alliance_Community_Deposits.edmc_sync_dialog import skipped_messages
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_preview_dialog import show_sync_preview
 
 
 def descendants(widget):

@@ -32,6 +32,7 @@ DEFAULT_SETTINGS = {
     },
     "community_api": {
         "commander": "",
+        "commanders": [],
     },
     "application": {
         "theme": "deep_black",
@@ -40,6 +41,27 @@ DEFAULT_SETTINGS = {
     },
     "last_filters": {},
 }
+
+
+def commander_identity(name):
+    """Use the same trim and lowercase rules as the existing vault target."""
+    return str(name or "").strip().lower()
+
+
+def community_profiles(saved, *, commander=None):
+    saved = saved if isinstance(saved, dict) else {}
+    selected = saved.get("commander") if commander is None else commander
+    selected = selected.strip() if isinstance(selected, str) else ""
+    names = saved.get("commanders")
+    names = names if isinstance(names, list) else []
+    profiles = {}
+    for name in [*names, selected]:
+        if isinstance(name, str) and (identity := commander_identity(name)):
+            profiles.setdefault(identity, name.strip())
+    # The explicitly selected spelling wins, including case-only corrections.
+    if selected:
+        profiles[commander_identity(selected)] = selected
+    return {"commander": selected, "commanders": list(profiles.values())}
 
 
 def _merge_defaults(defaults, saved):
@@ -72,6 +94,7 @@ def load_settings():
     # Ignore it so it can never affect the mandatory Sync Preview flow.
     settings.get("rhinospotter", {}).pop("ask_before_sync", None)
     settings["startup"]["max_distance_ly"] = normalize_saved_distance(settings["startup"].get("max_distance_ly"))
+    settings["community_api"] = community_profiles(settings.get("community_api"))
     return settings
 
 
@@ -81,6 +104,7 @@ def save_settings(settings):
     normalized = _merge_defaults(DEFAULT_SETTINGS, settings)
     normalized.get("rhinospotter", {}).pop("ask_before_sync", None)
     normalized["startup"]["max_distance_ly"] = normalize_saved_distance(normalized["startup"].get("max_distance_ly"))
+    normalized["community_api"] = community_profiles(normalized.get("community_api"))
     root[SETTINGS_KEY] = normalized
 
     temp_path = CONFIG_PATH.with_suffix(".json.tmp")

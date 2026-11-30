@@ -152,7 +152,7 @@ def show_sync_preview(
     missing_credentials = int(plan.get("credential_missing", 0) or 0)
     if ready:
         noun = "deposit" if ready == 1 else "deposits"
-        primary_message = f"{ready} {noun} ready to sync."
+        primary_message = f"{ready} {noun} ready to send."
     elif missing_credentials:
         noun = "deposit needs" if missing_credentials == 1 else "deposits need"
         primary_message = f"{missing_credentials} {noun} API credentials before syncing."
@@ -166,6 +166,8 @@ def show_sync_preview(
     ).grid(row=3, column=0, sticky="ew", pady=(12, 0))
 
     warnings = []
+    if ready and plan.get("unchanged"):
+        warnings.append("Unchanged deposits were already confirmed and will not be sent.")
     skipped = int(plan.get("skipped", 0) or 0)
     if missing_credentials and ready:
         noun = "deposit" if missing_credentials == 1 else "deposits"

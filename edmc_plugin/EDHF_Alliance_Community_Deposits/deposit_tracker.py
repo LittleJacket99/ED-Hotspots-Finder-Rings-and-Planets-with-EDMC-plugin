@@ -10,8 +10,8 @@ BACKGROUND = "#101410"
 TEXT = "#f2f5f2"
 MUTED = "#a6b0a6"
 
-HUD_WIDTH = 250
-HUD_HEIGHT = 145
+HUD_WIDTH = 300
+HUD_HEIGHT = 122
 
 
 def _first(record: dict[str, Any], *keys: str):
@@ -137,7 +137,7 @@ def format_distance(distance_m: float) -> str:
     return f"{distance_m / 1000.0:.2f} km"
 
 
-class NavigatorOverlay:
+class DepositTrackerOverlay:
     def __init__(
         self,
         master: tk.Misc,
@@ -184,7 +184,7 @@ class NavigatorOverlay:
         location = _first(record, "location_index", "location")
         material_line = material
         if location not in (None, ""):
-            material_line = f"{material}  Location {location}"
+            material_line = f"{material}\nLocation {location}"
 
         body = _first(record, "body", "body_name", "planet_name") or "Unknown"
         display_body = _compact_body_name(body, self.target_system)
@@ -306,6 +306,21 @@ class NavigatorOverlay:
                 ),
             )
 
+        self._fit_window()
+
+    def _fit_window(self) -> None:
+        canvas, window = self.canvas, self.window
+        if canvas is None or window is None:
+            return
+        arrow_bottom = canvas.bbox(self._arrow_item)[3]
+        canvas.coords(self._distance_item, HUD_WIDTH / 2, arrow_bottom + 1)
+        height = max(HUD_HEIGHT, canvas.bbox(self._distance_item)[3] + 7)
+        if height != int(canvas.cget("height")) or not window.winfo_ismapped():
+            self._window_x = min(max(0, self._window_x), max(0, window.winfo_screenwidth() - HUD_WIDTH))
+            self._window_y = min(max(0, self._window_y), max(0, window.winfo_screenheight() - height))
+            canvas.configure(height=height)
+            window.geometry(f"{HUD_WIDTH}x{height}+{self._window_x}+{self._window_y}")
+
     def _create_window(self, material: str, display_body: str) -> None:
         # Guard EDMC's own geometry. The overlay must never become the source
         # of the main application's saved window position.
@@ -326,9 +341,6 @@ class NavigatorOverlay:
 
         window.configure(background=BACKGROUND)
         window.resizable(False, False)
-        window.geometry(
-            f"{HUD_WIDTH}x{HUD_HEIGHT}+{self._window_x}+{self._window_y}"
-        )
 
         canvas = tk.Canvas(
             window,
@@ -343,49 +355,34 @@ class NavigatorOverlay:
         canvas.pack(fill=tk.BOTH, expand=True)
 
         self._body_item = canvas.create_text(
-            12,
-            14,
-            text=f"Body: {display_body}",
-            fill=MUTED,
-            font=("Segoe UI", 8),
-            anchor="w",
+            12, 6, text=f"Body: {display_body}", fill=MUTED, font=("Segoe UI", 8),
+            anchor="nw", width=HUD_WIDTH - 44,
         )
         self._material_item = canvas.create_text(
-            12,
-            38,
-            text=material,
-            fill=ACCENT,
-            font=("Segoe UI", 10, "bold"),
-            anchor="w",
+            12, canvas.bbox(self._body_item)[3] + 3,
+            text=material, fill=ACCENT, font=("Segoe UI", 10, "bold"),
+            anchor="nw", width=HUD_WIDTH - 24,
         )
         self._arrow_item = canvas.create_text(
-            HUD_WIDTH / 2,
-            85,
-            text="•",
-            fill=ACCENT,
-            font=("Segoe UI Symbol", 30, "bold"),
-            anchor="center",
+            HUD_WIDTH / 2, canvas.bbox(self._material_item)[3] + 2,
+            text="•", fill=ACCENT, font=("Segoe UI Symbol", 23, "bold"), anchor="n",
         )
         self._distance_item = canvas.create_text(
-            HUD_WIDTH / 2,
-            122,
-            text="Waiting for position",
-            fill=TEXT,
-            font=("Segoe UI", 13, "bold"),
-            anchor="center",
-            width=HUD_WIDTH - 24,
-            justify=tk.CENTER,
+            HUD_WIDTH / 2, canvas.bbox(self._arrow_item)[3] + 1,
+            text="Waiting for position", fill=TEXT, font=("Segoe UI", 13, "bold"),
+            anchor="n", width=HUD_WIDTH - 24, justify=tk.CENTER,
         )
+        self._fit_window()
 
         # Close control is drawn on the same canvas. Dragging works anywhere
         # else in the HUD, including over body/material/arrow/distance.
         canvas.create_text(
             HUD_WIDTH - 14,
-            15,
+            5,
             text="×",
             fill=MUTED,
             font=("Segoe UI", 10, "bold"),
-            anchor="center",
+            anchor="n",
             tags=("close",),
         )
 

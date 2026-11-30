@@ -41,8 +41,13 @@ def normalize_config(config):
     if not max_distance_raw:
         max_distance_raw = "50"
 
+    support_systems = not systems and bool(config.get("support_systems", False))
     max_distance_ly = 50.0
-    if reference_system:
+    if support_systems:
+        if not reference_system:
+            raise LocalScanError("Support Systems requires a Reference system.")
+        max_distance_ly = max(system_filter_search.SUPPORT_SYSTEM_RADII.values())
+    elif reference_system:
         try:
             max_distance_ly = validate_max_distance(max_distance_raw)
         except ValueError as exc:
@@ -70,6 +75,8 @@ def normalize_config(config):
         },
         "only_pristine": bool(config.get("only_pristine", False)),
         "only_landables": bool(config.get("only_landables", False)),
+        "volcanism": {name: bool((config.get("volcanism") or {}).get(name, False))
+                      for name in engine.PLANET_VOLCANISM_FILTERS},
         "planet_types": {
             "icy": False,
             "metal rich": False,
@@ -88,12 +95,21 @@ def normalize_config(config):
             **dict(config.get("power_states", {})),
         },
         "reference_system": reference_system,
+        "support_systems": support_systems,
         "max_distance_ly": max_distance_ly,
         "community_deposits_enabled": bool(
             config.get("community_deposits_enabled", False)
         ),
     }
 
+    # Explicit systems bypass political discovery filters. Reference and
+    # distance still constrain that list through the existing coordinate path.
+    if systems:
+        normalized.update(faction_name="", power_name="",
+                          power_states=dict.fromkeys(normalized["power_states"], False))
+
+    if "community_commander" in config:
+        normalized["community_commander"] = config["community_commander"]
     return normalized
 
 
@@ -106,6 +122,8 @@ def _nothing_enabled(config):
 
 
 def _selected_power_states(config):
+    if config.get("support_systems"):
+        return list(system_filter_search.SUPPORT_SYSTEM_RADII)
     if not config["power_name"]:
         return []
     return [
@@ -213,6 +231,7 @@ def _build_system_results(systems, distances, metadata, show_distance):
             "Powerplay Progress": _format_powerplay_progress(
                 info.get("Powerplay Progress", "")
             ),
+            "_sort_values": {column: info.get(column) for column in ("Population", "Powerplay Progress")},
             "Last Update": _format_last_update(
                 info.get("Last Update", "")
             ),
@@ -239,9 +258,8 @@ def _intersect_systems(base_systems, allowed_systems, *, prefer_allowed_order=Fa
 def _resolve_systems(config, cancel_event=None):
     """Resolve the effective system set without mutating the manual input list.
 
-    Manual systems are an input candidate set. Faction / Power / State /
-    Reference / Distance narrow that set when present. If the manual list is
-    empty, those filters generate the candidate set internally.
+    Reference and distance can constrain explicit systems. With no manual
+    input, System Filters generate the candidate set.
     """
 
     manual_systems = list(config["systems"])
@@ -261,7 +279,7 @@ def _resolve_systems(config, cancel_event=None):
     # A manual list + Reference only is a small candidate set, so use direct
     # coordinate filtering rather than asking Spansh for every system in the
     # surrounding sphere and intersecting afterwards.
-    if manual_systems and reference_system and not faction_name and not power_name:
+    if manual_systems and reference_system and not (faction_name or power_name or config.get("support_systems")):
         return system_filter_search.filter_systems_within_distance(
             reference_system,
             manual_systems,
@@ -277,6 +295,7 @@ def _resolve_systems(config, cancel_event=None):
         max_distance_ly=max_distance_ly,
         include_distances=True,
         cancel_event=cancel_event,
+        support_systems=config.get("support_systems", False),
     )
 
     if not manual_systems:
@@ -335,7 +354,7 @@ def _load_community_results(
     """
 
     headers, all_rows = community_deposits.fetch_all_deposits(
-        cancel_event=cancel_event,
+        cancel_event=cancel_event, commander=config.get("community_commander"),
     )
     engine.check_cancel(cancel_event)
 
@@ -504,7 +523,9 @@ def run_local_scan(config, cancel_event=None):
     print(f"Community Deposits: {config['community_deposits_enabled']}")
     if hp_enabled:
         print(f"Resolved systems: {len(systems)}")
-    if reference_system:
+    if config.get("support_systems"):
+        print(f"Support Systems around {reference_system}: Fortified within 20 LY, Stronghold within 30 LY")
+    elif reference_system:
         print(
             f"Reference filter: {reference_system} / "
             f"{max_distance_ly:g} LY max"
@@ -554,6 +575,7 @@ def run_local_scan(config, cancel_event=None):
             planet_raw,
             config["only_landables"],
             config["planet_types"],
+            config["volcanism"],
         )
 
         planet_clean = engine.clean_planet_rows(planet_filtered)

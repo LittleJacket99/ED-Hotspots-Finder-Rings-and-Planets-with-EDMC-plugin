@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from edmc_plugin.EDHF_Community_Navigator import sync_preview_dialog as dialog
+from edmc_plugin.EDHF_Alliance_Community_Deposits import sync_preview_dialog as dialog
 
 
 class FakeWidget:
@@ -261,8 +261,10 @@ class SyncPreviewDialogTests(unittest.TestCase):
         self.assertIn("CMDR Test", texts)
         self.assertIn("2", texts)
         self.assertIn("1", texts)
-        self.assertIn("3 deposits ready to sync.", texts)
-        self.assertIn("Skipped records: 2.", texts)
+        self.assertIn("3 deposits ready to send.", texts)
+        lines = [line for text in texts for line in text.splitlines()]
+        self.assertIn("Skipped records: 2.", lines)
+        self.assertIn("Unchanged deposits were already confirmed and will not be sent.", lines)
         self.assertNotIn("private/source/rs_api.py", texts)
         self.assertFalse(any("Report ID" in value or "Commodity" in value for value in texts))
 
@@ -275,7 +277,7 @@ class SyncPreviewDialogTests(unittest.TestCase):
         self.assertFalse(self._show("confirm", plan))
         confirm = next(w for w in self.last_widgets if w.text == "Confirm Sync")
         self.assertEqual(confirm.kwargs.get("state"), dialog.tk.DISABLED)
-        self.assertIn("1 deposit ready to sync.", self._texts())
+        self.assertIn("1 deposit ready to send.", self._texts())
         self.assertIn("API credentials missing for 1 deposit.", self._texts())
 
     def test_missing_credentials_without_ready_records_do_not_claim_up_to_date(self):

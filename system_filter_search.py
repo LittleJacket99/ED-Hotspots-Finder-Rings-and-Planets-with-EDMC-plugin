@@ -211,6 +211,9 @@ def _query_spansh_systems(
     return systems, distances, metadata
 
 
+SUPPORT_SYSTEM_RADII = {"Fortified": 20, "Stronghold": 30}
+
+
 def search_systems_by_filters(
     faction_name,
     power_name,
@@ -220,6 +223,7 @@ def search_systems_by_filters(
     max_distance_ly=DEFAULT_MAX_DISTANCE_LY,
     include_distances=False,
     cancel_event=None,
+    support_systems=False,
 ):
     faction_name = str(faction_name or "").strip()
     power_name = str(power_name or "").strip()
@@ -229,6 +233,12 @@ def search_systems_by_filters(
         for state in selected_power_states
         if str(state).strip()
     ]
+
+    if support_systems:
+        if not reference_system:
+            raise ValueError("Support Systems requires a Reference system.")
+        selected_power_states = list(SUPPORT_SYSTEM_RADII)
+        max_distance_ly = max(SUPPORT_SYSTEM_RADII.values())
 
     if faction_name:
         entered_faction = faction_name
@@ -337,12 +347,16 @@ def search_systems_by_filters(
             filters["power"] = {"value": [power_name]}
             query_specs.append((filters, "power", []))
     else:
-        query_specs.append((dict(common_filters), None, []))
+        filters = dict(common_filters)
+        if support_systems:
+            filters["power_state"] = {"value": selected_power_states}
+        query_specs.append((filters, None, selected_power_states if support_systems else []))
 
     all_systems = []
     all_distances = {}
     all_metadata = {}
     seen = set()
+    support_radii = {engine.norm(state): radius for state, radius in SUPPORT_SYSTEM_RADII.items()}
 
     for filters, power_match_field, states_for_query in query_specs:
         systems, distances, metadata = _query_spansh_systems(
@@ -357,6 +371,11 @@ def search_systems_by_filters(
 
         for system_name in systems:
             key = engine.norm(system_name)
+            if support_systems:
+                state = engine.norm(metadata.get(key, {}).get("Power State", ""))
+                radius = support_radii.get(state)
+                if radius is None or not 0 <= distances.get(key, float("inf")) <= radius:
+                    continue
             if key not in seen:
                 seen.add(key)
                 all_systems.append(system_name)

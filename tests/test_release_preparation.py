@@ -10,10 +10,10 @@ from unittest.mock import patch
 import urllib.error
 
 import update_checker as finder
-from edmc_plugin.EDHF_Community_Navigator import update_checker as edmc
+from edmc_plugin.EDHF_Alliance_Community_Deposits import update_checker as edmc
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 BETA_VERSION = "1.0.5-beta.1"
 
 
@@ -65,7 +65,7 @@ class UpdaterReleaseTests(unittest.TestCase):
     def test_draft_or_prerelease_stable_tag_is_not_offered(self):
         for module in (finder, edmc):
             for flags in ({"draft": True}, {"prerelease": True}):
-                self.assertFalse(self.check(module, VERSION, "1.0.5", **flags)["update_available"])
+                self.assertFalse(self.check(module, "1.0.4", "1.0.5", **flags)["update_available"])
 
     def test_invalid_current_versions_and_network_failure_are_quiet(self):
         for module in (finder, edmc):
@@ -86,7 +86,7 @@ class UpdaterReleaseTests(unittest.TestCase):
 class PackagingSourceTests(unittest.TestCase):
     def setUp(self):
         self.manifest = json.loads((ROOT / "release_manifest.json").read_text(encoding="utf-8"))
-        self.plugin = ROOT / "edmc_plugin/EDHF_Community_Navigator"
+        self.plugin = ROOT / "edmc_plugin/EDHF_Alliance_Community_Deposits"
 
     def test_exact_source_inventory_and_compile_without_emitting_files(self):
         self.assertEqual(self.manifest["version"], VERSION)
@@ -113,8 +113,8 @@ class PackagingSourceTests(unittest.TestCase):
                      StringFileInfo=lambda x: x, StringTable=lambda *args: args,
                      StringStruct=lambda *args: args, VarFileInfo=lambda x: x, VarStruct=lambda *args: args)
         info = eval(compile((ROOT / "version_info_v8.txt").read_text(), "metadata", "eval"), scope)
-        self.assertEqual(info["ffi"]["filevers"], (1, 0, 5, 0))
-        self.assertEqual(info["ffi"]["prodvers"], (1, 0, 5, 0))
+        self.assertEqual(info["ffi"]["filevers"], (1, 0, 6, 0))
+        self.assertEqual(info["ffi"]["prodvers"], (1, 0, 6, 0))
         self.assertEqual(info["ffi"]["flags"] & 2, 0)
         strings = dict(info["kids"][0][0][1])
         self.assertEqual(strings["FileVersion"], VERSION)
@@ -130,12 +130,12 @@ class PackagingSourceTests(unittest.TestCase):
         self.assertEqual(set(captured["datas"]), {(p, ".") for p in self.manifest["resources"]})
         self.assertIn("finder_distance", captured["hiddenimports"])
         for name in self.manifest["finder_shared_sources"]:
-            self.assertIn("edmc_plugin.EDHF_Community_Navigator." + Path(name).stem, captured["hiddenimports"])
+            self.assertIn("edmc_plugin.EDHF_Alliance_Community_Deposits." + Path(name).stem, captured["hiddenimports"])
         for resource in self.manifest["resources"]:
             self.assertTrue((ROOT / resource).is_file())
 
     def test_sources_and_resources_are_not_gitignored(self):
-        paths = self.manifest["finder_sources"] + ["edmc_plugin/EDHF_Community_Navigator/" + n for n in self.manifest["plugin_sources"]]
+        paths = self.manifest["finder_sources"] + ["edmc_plugin/EDHF_Alliance_Community_Deposits/" + n for n in self.manifest["plugin_sources"]]
         paths += self.manifest["resources"] + ["release_manifest.json", "HotspotsFinder-v8.spec", "version_info_v8.txt"]
         result = subprocess.run(["git", "check-ignore", "--no-index", "--stdin"], cwd=ROOT,
                                 input="\n".join(paths) + "\n", text=True, capture_output=True)
@@ -150,14 +150,15 @@ class PackagingSourceTests(unittest.TestCase):
         self.assertNotIn("v1.0.4", bat + ps)
         self.assertNotIn('Copy-Item (Join-Path $PluginSource "*")', ps)
         self.assertIn('$Manifest.plugin_sources', ps)
-        self.assertIn('"EDHF_Community_Navigator"', ps)
+        self.assertEqual(self.manifest["plugin_package"], "EDHF_Alliance_Community_Deposits")
+        self.assertIn("$StageRoot $Manifest.plugin_package", ps)
         self.assertIn('"release\\v$Version"', ps)
         self.assertIn('"' + VERSION + '"', ps)
         self.assertNotIn(BETA_VERSION, bat + ps)
 
     def test_operational_guides_identify_the_stable_release(self):
-        for name in ("README.md", "RELEASE_NOTES.md", "docs/COMMUNITY_DEPOSITS.md",
-                     "docs/EDMC_COMPANION.md", "docs/RHINOSPOTTER.md", "edmc_plugin/EDHF_Community_Navigator/README.md"):
+        for name in ("README.md", "docs/COMMUNITY_DEPOSITS.md",
+                     "docs/EDMC_COMPANION.md", "docs/RHINOSPOTTER.md", "edmc_plugin/EDHF_Alliance_Community_Deposits/README.md"):
             text = (ROOT / name).read_text(encoding="utf-8")
             self.assertIn(VERSION, text)
             self.assertNotIn(BETA_VERSION, text)
@@ -165,7 +166,7 @@ class PackagingSourceTests(unittest.TestCase):
 
     def test_community_user_agents_identify_stable_version(self):
         for name in ("community_deposits.py", "rhinospotter_sync.py",
-                     "edmc_plugin/EDHF_Community_Navigator/community_api.py"):
+                     "edmc_plugin/EDHF_Alliance_Community_Deposits/community_api.py"):
             tree = ast.parse((ROOT / name).read_text(encoding="utf-8"))
             user_agent = next(n.value.value for n in tree.body if isinstance(n, ast.Assign)
                               and any(isinstance(t, ast.Name) and t.id == "USER_AGENT" for t in n.targets))
@@ -176,11 +177,32 @@ class PackagingSourceTests(unittest.TestCase):
         ps = (ROOT / "build_companion_release.ps1").read_text()
         for script in (bat, ps):
             self.assertIn("SHA256.txt", script)
-            self.assertIn("[Security.Cryptography.SHA256]::Create()", script)
-            self.assertIn("ComputeHash", script)
             self.assertIn("SHA256", script)
+        self.assertIn("ComputeHash", bat)
+        self.assertIn("Get-FileHash -InputStream", ps)
+        self.assertIn("Get-FileHash -LiteralPath", ps)
         for name in ("build-v" + VERSION + "/", "dist-v" + VERSION + "/"):
             self.assertIn(name, (ROOT / ".gitignore").read_text().splitlines())
+
+    def test_installer_and_zip_share_the_checked_payload(self):
+        ps = (ROOT / "build_companion_release.ps1").read_text()
+        iss = (ROOT / "packaging/AllianceCommunityDeposits.iss").read_text()
+        self.assertIn("Compress-Archive -LiteralPath $StagePlugin", ps)
+        self.assertIn('"/DPayloadDirectory=$StagePlugin"', ps)
+        self.assertIn('"/DPluginVersion=$Version"', ps)
+        self.assertIn('"/DPluginPackage=$Package"', ps)
+        self.assertIn('Source: "{#PayloadDirectory}', iss)
+        self.assertEqual(sum(line.startswith("Source:") for line in iss.splitlines()), 1)
+        self.assertIn("Flags: dontcopy", iss)
+        self.assertIn("function PrepareToInstall", iss)
+        self.assertIn("PrivilegesRequired=lowest", iss)
+        self.assertIn("SetupMutex=", iss)
+        self.assertIn("Uninstallable=no", iss)
+        self.assertIn("'plugin_dir'", iss)
+        self.assertIn("ExtractFileDir(Plugins)", iss)
+        self.assertIn("EDHF_Community_Navigator", iss)
+        self.assertNotIn("[InstallDelete]", iss)
+        self.assertNotIn("[Registry]", iss)
 
     def test_production_canaries_are_documented_as_residual(self):
         notes = (ROOT / "RELEASE_NOTES.md").read_text(encoding="utf-8")

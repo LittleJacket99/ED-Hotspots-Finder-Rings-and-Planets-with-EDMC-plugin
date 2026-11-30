@@ -74,19 +74,26 @@ class FinderResizeStabilityTests(unittest.TestCase):
                               and w.cget("text") == "Developed by CMDR LittleJacket")
                 link = next(w for w in descendants(window) if isinstance(w, tk.Label)
                             and w.cget("text") == "GitHub Repository")
-                panel = credit.master
-                check = next(w for w in panel.winfo_children() if isinstance(w, tk.Checkbutton)
+                check = next(w for w in descendants(window) if isinstance(w, tk.Checkbutton)
                              and w.cget("text") == "Check for updates on startup")
+                panel = check.master
                 combos = [w for w in panel.winfo_children() if w.winfo_class() == "TCombobox"]
                 self.assertEqual(len(combos), 2)
                 self.assertEqual(sorted(w.winfo_y() for w in combos), [round(34 * scale)] * 2)
                 self.assertGreater(check.winfo_y(), max(w.winfo_y() + w.winfo_height() for w in combos))
                 self.assertLess(check.winfo_y() - max(w.winfo_y() + w.winfo_height() for w in combos), round(12 * scale))
                 self.assertEqual(credit.winfo_y(), link.winfo_y())
-                self.assertGreaterEqual(credit.winfo_y(), check.winfo_y() + check.winfo_height())
+                self.assertGreaterEqual(credit.master.winfo_y(), panel.winfo_y() + panel.winfo_height())
+                self.assertLessEqual(panel.winfo_height() - check.winfo_y() - check.winfo_height(), round(15 * scale))
+                startup = [w for w in descendants(window) if isinstance(w, tk.Checkbutton)
+                           and w.cget("text") in ("Hotspots enabled", "Planets enabled", "Community Deposits enabled")]
+                startup.sort(key=lambda w: w.winfo_y())
+                self.assertEqual(len({w.winfo_x() for w in startup}), 1)
+                gaps = [b.winfo_y() - a.winfo_y() - a.winfo_height() for a,b in zip(startup, startup[1:])]
+                self.assertTrue(all(abs(gap - round(6 * scale)) <= 1 for gap in gaps))
                 self.assertGreater(link.winfo_x(), credit.winfo_x() + credit.winfo_width())
                 for widget in (credit, link, check):
-                    self.assertLessEqual(widget.winfo_y() + widget.winfo_height(), panel.winfo_height())
+                    self.assertLessEqual(widget.winfo_y() + widget.winfo_height(), widget.master.winfo_height())
                     self.assertLessEqual(widget.winfo_reqwidth(), widget.winfo_width())
                 self.fixture.destroy_app(app)
 

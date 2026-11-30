@@ -49,19 +49,19 @@ class EdmcSyncPreviewLifecycleTests(unittest.TestCase):
                 config=types.SimpleNamespace(shutting_down=False),
             ),
             "theme": _module("theme", theme=types.SimpleNamespace(update=Mock())),
-            "EDHF_Community_Navigator.community_api": _module(
-                "EDHF_Community_Navigator.community_api",
+            "EDHF_Alliance_Community_Deposits.community_api": _module(
+                "EDHF_Alliance_Community_Deposits.community_api",
                 fetch_system_deposits=Mock(),
             ),
-            "EDHF_Community_Navigator.api_credentials": _module(
-                "EDHF_Community_Navigator.api_credentials", store_api_key=Mock()
+            "EDHF_Alliance_Community_Deposits.api_credentials": _module(
+                "EDHF_Alliance_Community_Deposits.api_credentials", store_api_key=Mock()
             ),
-            "EDHF_Community_Navigator.navigator": _module(
-                "EDHF_Community_Navigator.navigator",
-                NavigatorOverlay=type("NavigatorOverlay", (), {}),
+            "EDHF_Alliance_Community_Deposits.deposit_tracker": _module(
+                "EDHF_Alliance_Community_Deposits.deposit_tracker",
+                DepositTrackerOverlay=type("DepositTrackerOverlay", (), {}),
             ),
-            "EDHF_Community_Navigator.results_window": _module(
-                "EDHF_Community_Navigator.results_window",
+            "EDHF_Alliance_Community_Deposits.results_window": _module(
+                "EDHF_Alliance_Community_Deposits.results_window",
                 DepositsWindow=type("DepositsWindow", (), {}),
                 theme_colours=lambda: {
                     "background": "#202020", "foreground": "#f0f0f0",
@@ -69,16 +69,16 @@ class EdmcSyncPreviewLifecycleTests(unittest.TestCase):
                     "border": "#777777", "font_family": "Segoe UI",
                 },
             ),
-            "EDHF_Community_Navigator.update_checker": _module(
-                "EDHF_Community_Navigator.update_checker", check_for_update=Mock()
+            "EDHF_Alliance_Community_Deposits.update_checker": _module(
+                "EDHF_Alliance_Community_Deposits.update_checker", check_for_update=Mock()
             ),
-            "EDHF_Community_Navigator.rhinospotter_client": _module(
-                "EDHF_Community_Navigator.rhinospotter_client",
+            "EDHF_Alliance_Community_Deposits.rhinospotter_client": _module(
+                "EDHF_Alliance_Community_Deposits.rhinospotter_client",
                 RhinoSpotterNotInstalled=RhinoSpotterNotInstalled,
                 confirm_sync=Mock(), preview_sync=Mock(),
             ),
         }
-        module_name = "EDHF_Community_Navigator.load"
+        module_name = "EDHF_Alliance_Community_Deposits.load"
         names = [*stubs, module_name]
         previous = {name: sys.modules.get(name) for name in names}
         sys.modules.update(stubs)

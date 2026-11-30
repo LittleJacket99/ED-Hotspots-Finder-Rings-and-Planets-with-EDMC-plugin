@@ -44,6 +44,7 @@ STATUS_LABELS = {
     "NO_MATCHING_LANDABLE_PLANETS": "No Matching Landable Planets",
     "NO_LANDABLE_PLANETS": "No Landable Planets",
     "NO_MATCHING_PLANET_TYPES": "No Matching Planet Types",
+    "NO_MATCHING_VOLCANISM": "No Matching Volcanism",
 }
 
 
@@ -589,7 +590,33 @@ def planet_type_matches(value, selected_types):
     return False
 
 
-def filter_planet_rows(systems, raw_rows, only_landables, selected_types):
+PLANET_VOLCANISM_FILTERS = ("Metallic Magma", "Rocky Magma")
+_VOLCANISM_FAMILIES = {
+    name.casefold(): name for name in (
+        *PLANET_VOLCANISM_FILTERS, "Water Magma", "Sulphur Dioxide Magma",
+        "Ammonia Magma", "Methane Magma", "Nitrogen Magma", "Water Geysers",
+        "Carbon Dioxide Geysers", "Ammonia Geysers", "Methane Geysers",
+        "Nitrogen Geysers", "Helium Geysers", "Silicate Vapour Geysers",
+    )
+}
+# Frontier's Journal manual calls the rocky/silicate magma family Silicate
+# Magma. Spansh displays Rocky Magma. Keep the Spansh label in the Finder.
+_VOLCANISM_FAMILIES["silicate magma"] = "Rocky Magma"
+
+
+def volcanism_family(value):
+    """Return a filter label without changing the original observation."""
+    original = "" if value is None else str(value).strip()
+    name = " ".join(original.casefold().split())
+    if name in {"none", "no volcanism"}:
+        return "No Volcanism"
+    name = name.removesuffix(" volcanism")
+    if name.startswith(("minor ", "major ")):
+        name = name.split(" ", 1)[1]
+    return _VOLCANISM_FAMILIES.get(name, original)
+
+
+def filter_planet_rows(systems, raw_rows, only_landables, selected_types, volcanism=None):
     system_level_statuses = {"UNKNOWN_API_ERROR", "SYSTEM_NOT_FOUND", "NO_PLANETS"}
     rows_by_system = {norm(system): [] for system in systems}
 
@@ -598,6 +625,7 @@ def filter_planet_rows(systems, raw_rows, only_landables, selected_types):
 
     filtered = []
     has_type_filters = any(selected_types.values())
+    families = {volcanism_family(name) for name, enabled in (volcanism or {}).items() if enabled}
 
     for system in systems:
         source_rows = rows_by_system.get(norm(system), [])
@@ -614,6 +642,8 @@ def filter_planet_rows(systems, raw_rows, only_landables, selected_types):
                 continue
             if not planet_type_matches(row["Planet Type"], selected_types):
                 continue
+            if families and volcanism_family(row.get("Volcanism")) not in families:
+                continue
             kept.append(row)
 
         if kept:
@@ -623,7 +653,9 @@ def filter_planet_rows(systems, raw_rows, only_landables, selected_types):
             filtered.extend(system_status_rows)
             continue
 
-        if only_landables and has_type_filters:
+        if families:
+            status = "NO_MATCHING_VOLCANISM"
+        elif only_landables and has_type_filters:
             status = "NO_MATCHING_LANDABLE_PLANETS"
         elif only_landables:
             status = "NO_LANDABLE_PLANETS"

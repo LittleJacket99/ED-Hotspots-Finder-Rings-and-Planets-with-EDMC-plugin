@@ -61,6 +61,10 @@ class FinderV8App(tk.Tk):
             "rocky ice": tk.BooleanVar(value=False),
         }
 
+        self.volcanism_vars = {
+            name: tk.BooleanVar(value=False) for name in legacy_engine.PLANET_VOLCANISM_FILTERS
+        }
+
         self.power_state_vars = {
             "Unoccupied": tk.BooleanVar(value=False),
             "Exploited": tk.BooleanVar(value=False),
@@ -560,6 +564,7 @@ class FinderV8App(tk.Tk):
                 key: var.get()
                 for key, var in self.planet_type_vars.items()
             },
+            "volcanism": {name: var.get() for name, var in self.volcanism_vars.items()},
             "faction_name": self.faction_var.get().strip(),
             "power_name": self.power_var.get().strip(),
             "power_states": {

@@ -3,23 +3,24 @@
 """GUI-friendly wrapper around the RhinoSpotter synchronization logic."""
 
 import sqlite3
-from edmc_plugin.EDHF_Community_Navigator.community_api import BATCH_PAUSE_SECONDS
+from app_settings import commander_identity
+from edmc_plugin.EDHF_Alliance_Community_Deposits.community_api import BATCH_PAUSE_SECONDS
 from contextlib import closing
 from pathlib import Path
 from time import sleep
 from collections import defaultdict
 
-from edmc_plugin.EDHF_Community_Navigator.api_credentials import (
+from edmc_plugin.EDHF_Alliance_Community_Deposits.api_credentials import (
     credential_configured,
     get_api_key,
 )
-from edmc_plugin.EDHF_Community_Navigator.batch_protocol import (
+from edmc_plugin.EDHF_Alliance_Community_Deposits.batch_protocol import (
     validate_batch_request,
     validate_batch_response,
     record_sync_failure, initialize_outcomes, cache_outcomes, transport_failure,
 )
-from edmc_plugin.EDHF_Community_Navigator.sync_state_lock import sync_state_mutex
-from edmc_plugin.EDHF_Community_Navigator.sync_plan import (
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_state_lock import sync_state_mutex
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_plan import (
     apply_credential_availability,
     build_sync_plan,
     record_fingerprint,
@@ -91,7 +92,7 @@ def sync_bookmarks(data_path=None):
     )
 
 
-def _read_sync_inputs(data_path=None, *, check_credentials=False):
+def _read_sync_inputs(data_path=None, *, check_credentials=False, commander=None):
     source_type, source_path = resolve_source(data_path)
     # Pin this read to the resolved source so Settings changes or discovery
     # races cannot pair records from one source with another source's cache key.
@@ -100,36 +101,42 @@ def _read_sync_inputs(data_path=None, *, check_credentials=False):
     previous = state.get("fingerprints", {})
     if not isinstance(previous, dict):
         previous = {}
+    records = loaded["deposits"]
+    if commander is not None:
+        identity = commander_identity(commander)
+        if not identity:
+            raise RhinoSpotterSyncError("Select a Community Deposits Commander in Settings.")
+        records = [record for record in records if commander_identity(record.get("commander")) == identity]
     plan = build_sync_plan(
-        records=loaded["deposits"], previous_fingerprints=previous,
+        records=records, previous_fingerprints=previous,
         loaded=loaded, source_type=source_type, source_path=str(source_path),
-        state_entry=state,
+        state_entry=state, commander=commander,
     )
+    if commander is not None:
+        plan["removed_local"] = 0
     if check_credentials:
         plan = apply_credential_availability(plan, credential_configured)
     return source_type, source_path, loaded, state, plan
 
 
-def preview_sync(data_path=None):
+def preview_sync(data_path=None, *, commander=None):
     """Read and classify bookmarks without sending or persisting state."""
     with sync_state_mutex():
-        return _read_sync_inputs(data_path, check_credentials=True)[-1]
+        return _read_sync_inputs(data_path, check_credentials=True, commander=commander)[-1]
 
 
-def confirm_sync(data_path, expected_snapshot):
+def confirm_sync(data_path, expected_snapshot, *, commander=None):
     """Revalidate a preview under the shared mutex, then run its exact plan."""
     with sync_state_mutex():
         source_type, source_path, loaded, state, plan = _read_sync_inputs(
-            data_path, check_credentials=True
+            data_path, check_credentials=True, commander=commander,
         )
         if plan["snapshot"] != expected_snapshot:
             return {"stale": True, "plan": plan}
-        return _execute_sync_plan(source_type, source_path, loaded, state, plan)
+        return _execute_sync_plan(source_type, source_path, loaded, state, plan, scoped=commander is not None)
 
 
-def _execute_sync_plan(source_type, source_path, loaded, state, plan):
-    deposits = loaded["deposits"]
-    current_fingerprints = plan["current_fingerprints"]
+def _execute_sync_plan(source_type, source_path, loaded, state, plan, *, scoped=False):
     records_to_send = [item["record"] for item in plan["pending"]]
     removed_local = plan["removed_local"]
 
@@ -247,14 +254,28 @@ def _execute_sync_plan(source_type, source_path, loaded, state, plan):
     # Complete means this stable revision was handled, including known skips;
     # it never counts a rejection as synced. Recoverable failures stay pending.
     # Accepted fingerprints and rejected versions remain separate below.
-    complete = not summary["pending_reports"] and not loaded["read_errors"] and not plan["commander_mismatches"]
+    complete = not scoped and not summary["pending_reports"] and not loaded["read_errors"] and not plan["commander_mismatches"]
     if source_type == "rs_api" and not loaded.get("revision_stable"):
         complete = False
 
     try:
         with sync_state_mutex():
             latest = get_sync_state_entry(source_type, source_path)
-            saved_fingerprints, saved_depletion_states, saved_rejections = cache_outcomes(latest, plan, successful_keys, summary)
+            cache_plan = plan
+            if scoped:
+                # This run did not inspect other profiles. Keep their cached keys
+                # in the source-wide cache without changing their stored values.
+                retained_keys = set()
+                for field in ("fingerprints", "depletion_states", "rejections"):
+                    entries = latest.get(field)
+                    if isinstance(entries, dict):
+                        retained_keys.update(entries)
+                cache_plan = dict(plan, current_fingerprints={
+                    **dict.fromkeys(retained_keys), **plan["current_fingerprints"],
+                })
+            saved_fingerprints, saved_depletion_states, saved_rejections = cache_outcomes(
+                latest, cache_plan, successful_keys, summary,
+            )
             state_entry = {
                 "complete": complete,
                 "revision": (

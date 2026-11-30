@@ -6,12 +6,12 @@ import json
 
 import requests
 import app_settings
-from edmc_plugin.EDHF_Community_Navigator.api_credentials import get_api_key
+from edmc_plugin.EDHF_Alliance_Community_Deposits.api_credentials import get_api_key
 
 
 API_BASE = "https://ed-alliance-community-deposits.littlejacket99.workers.dev"
 DEPOSITS_URL = f"{API_BASE}/v1/deposits"
-USER_AGENT = "ED-Hotspots-Finder-Rings-and-Planets/1.0.5"
+USER_AGENT = "ED-Hotspots-Finder-Rings-and-Planets/1.0.6"
 REQUEST_TIMEOUT = 20
 
 COMMUNITY_HEADERS = [
@@ -41,7 +41,7 @@ def _check_cancel(cancel_event):
 
 def _read_api_key(commander=None):
     profile = commander
-    if not profile:
+    if profile is None:
         settings = app_settings.load_settings()
         profile = settings.get("community_api", {}).get("commander", "")
     key = get_api_key(profile) if profile else None
@@ -94,7 +94,7 @@ def _normalise_rows(raw_rows, requested_system=None):
         if not isinstance(item, dict):
             continue
 
-        from edmc_plugin.EDHF_Community_Navigator.shared_state import shared_state_display
+        from edmc_plugin.EDHF_Alliance_Community_Deposits.shared_state import shared_state_display
         status, reference, source = shared_state_display(item)
         row = {
             "System": _first_value(
@@ -169,8 +169,8 @@ def _validate_payload(response, *, context):
     return deposits
 
 
-def _read_pages(client, *, api_key, params=None, context, cancel_event=None):
-    from edmc_plugin.EDHF_Community_Navigator.pagination import collect_pages
+def _read_pages(client, *, api_key, params=None, context, cancel_event=None, on_permissions=None):
+    from edmc_plugin.EDHF_Alliance_Community_Deposits.pagination import collect_pages
     def get_page(query):
         _check_cancel(cancel_event)
         try:
@@ -181,8 +181,30 @@ def _read_pages(client, *, api_key, params=None, context, cancel_event=None):
             raise CommunityDepositsError("Community Deposits request failed due to a network error.") from None
         _check_cancel(cancel_event)
         rows = _validate_payload(response, context=context)
-        return rows, response.json().get("next_cursor")
+        payload = response.json()
+        if on_permissions is not None:
+            on_permissions(payload.get("permissions"))
+        return rows, payload.get("next_cursor")
     return collect_pages(get_page, params or {}, CommunityDepositsError)
+
+
+def profile_access(commander):
+    """Return missing, read, or write without returning credential material."""
+    from edmc_plugin.EDHF_Alliance_Community_Deposits.community_api import commander_identity
+
+    api_key = get_api_key(commander) if commander else None
+    if not api_key:
+        return "missing"
+
+    writable = []
+    def check(permissions):
+        writable.append(isinstance(permissions, dict)
+                        and permissions.get("can_write") is True
+                        and commander_identity(permissions.get("commander")) == commander_identity(commander))
+
+    _read_pages(requests, api_key=api_key, params={"system": "__credential_check__"},
+                context="profile permissions", on_permissions=check)
+    return "write" if writable and all(writable) else "read"
 
 
 def fetch_all_deposits(*, cancel_event=None, commander=None):

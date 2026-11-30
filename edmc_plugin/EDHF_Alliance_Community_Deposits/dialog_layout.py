@@ -71,7 +71,7 @@ class DialogBody:
             padx = layout.get("padx", 0)
             values = label.tk.splitlist(str(padx))
             available -= sum(label.winfo_pixels(v) for v in values) * (2 if len(values) == 1 else 1)
-            label._resize_message(type("Size", (), {"width": max(1, available)})())
+            label.set_wrap_width(available)
         self.window.update_idletasks()
 
     def fit(self, parent, *, initial_width_dip=None, limit_to_parent=False):

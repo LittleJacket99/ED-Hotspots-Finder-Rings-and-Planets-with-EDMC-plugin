@@ -26,10 +26,10 @@ def show_status_confirmation(parent, record, state, *, palette, apply_theme=None
 
     layout = DialogBody(window, background=bg)
     outer = layout.content
-    material = record.get("commodity") or f"Deposit {record.get('id', '')}"
-    location = record.get("location_index")
+    material = record.get("commodity") or record.get("material") or f"Deposit {record.get('id', '')}"
+    location = record.get("location_index", record.get("location"))
     label = f"{material} — Location {location}" if location is not None else str(material)
-    body = record.get("body") or ""
+    body = record.get("body") or record.get("body_name") or record.get("planet_name") or ""
     MessageLabel(outer, text=f"You're about to report {label}\n{body} as {state.title()}.",
                  bg=bg, fg=fg, font=(palette["font_family"], 10, "bold")).pack(fill=tk.X, pady=(0, 12))
     MessageLabel(outer, text="Your report will be recorded in the community database.",

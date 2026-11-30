@@ -182,6 +182,7 @@ class FinderV8ExpandResultsApp(FinderV8ColumnFiltersApp):
             self.ring_vars,
             self.material_vars,
             self.planet_type_vars,
+            self.volcanism_vars,
             self.power_state_vars,
         ):
             for variable in variables.values():
@@ -336,6 +337,7 @@ class FinderV8ExpandResultsApp(FinderV8ColumnFiltersApp):
             tree,
             self._column_filter_headers.get(table, []),
             display_rows,
+            source_rows=rows,
         )
         self._configure_filter_headings(table)
 
@@ -389,8 +391,8 @@ class FinderV8ExpandResultsApp(FinderV8ColumnFiltersApp):
 
         self._render_filtered_table(table)
 
-    def _autosize_single_column(self, tree, column, rows=None):
-        super()._autosize_single_column(tree, column, rows=rows)
+    def _autosize_single_column(self, tree, column, items=None):
+        super()._autosize_single_column(tree, column, items=items)
         if column in (DISTANCE_COLUMN, BODY_COLUMN):
             try:
                 current_width = int(tree.column(column, "width"))

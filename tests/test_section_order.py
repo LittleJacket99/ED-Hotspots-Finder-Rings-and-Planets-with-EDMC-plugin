@@ -3,7 +3,7 @@ import tkinter as tk
 import unittest
 from unittest.mock import Mock
 
-from edmc_plugin.EDHF_Community_Navigator.section_order import SectionOrder, POSITION_KEY
+from edmc_plugin.EDHF_Alliance_Community_Deposits.section_order import SectionOrder, POSITION_KEY
 
 
 class Settings:
@@ -190,7 +190,7 @@ class SectionOrderTests(unittest.TestCase):
                 module.theme = SimpleNamespace(update=theme_widget,
                                                button_bind=lambda w, command: handlers.setdefault(w, command))
                 module.config = Settings()
-                module.NavigatorOverlay = Mock()
+                module.DepositTrackerOverlay = Mock()
                 module._stopping = False
                 module._ui_busy = False
                 module._status_report_inflight = None

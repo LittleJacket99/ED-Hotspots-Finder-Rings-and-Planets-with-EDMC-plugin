@@ -9,6 +9,8 @@ same behaviour and inheritance order over the tested visual layer.
 import tkinter as tk
 import tkinter.font as tkfont
 import webbrowser
+import re
+from decimal import Decimal, InvalidOperation
 from tkinter import ttk
 
 from hotspots_finder_gui_v8_visual import FinderV8VisualApp, THEME
@@ -16,6 +18,28 @@ from hotspots_finder_gui_v8_visual import FinderV8VisualApp, THEME
 
 MINERALS_TABLE_URL = "https://docs.google.com/spreadsheets/d/1SVTKW-Uy6sjjR0oFqKjCI5tDvYAu97ORmocXwl1ckU0/edit?gid=0#gid=0"
 VOLCANISM_TABLE_URL = "https://wiknow.pages.dev/ref/ground-mining"
+
+
+def format_deposit_coordinates(latitude, longitude):
+    coordinates = []
+    for value, limit in ((latitude, 90), (longitude, 180)):
+        token = str(value).strip()
+        if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", token):
+            return None
+        try:
+            coordinate = Decimal(token)
+        except (InvalidOperation, ValueError):
+            return None
+        if not coordinate.is_finite() or not -limit <= coordinate <= limit:
+            return None
+        # Finite coordinates from the API fit normal numeric precision.
+        if not coordinate.is_zero() and coordinate.adjusted() < -324:
+            return None
+        if coordinate.is_zero():
+            coordinates.append("-0" if coordinate.is_signed() else "0")
+        else:
+            coordinates.append(format(coordinate, "f"))
+    return " / ".join(coordinates)
 
 
 class FinderV8FinalBaseApp(FinderV8VisualApp):
@@ -270,13 +294,53 @@ class FinderV8FinalBaseApp(FinderV8VisualApp):
 
         self.after(250, self._schedule_flat_tab_sync)
 
+    def _build_system_filter_boxes(self):
+        super()._build_system_filter_boxes()
+        self.support_systems_var = tk.BooleanVar(master=self)
+        distance = next(w for w in self._distance_box.winfo_children() if isinstance(w, tk.Entry))
+        states = [w for w in self._power_states_box.winfo_children() if isinstance(w, tk.Checkbutton)]
+
+        def update_manual_controls(*_args):
+            state = tk.DISABLED if self.support_systems_var.get() else tk.NORMAL
+            for widget in (distance, *states):
+                widget.configure(state=state)
+
+        self.support_systems_var.trace_add("write", update_manual_controls)
+        self._place_check(self._power_states_box, "Support Systems", self.support_systems_var,
+                          x=4, y=68, width=113, height=24)
+        help_text = (
+            "Support Systems\n\n"
+            "Automatically finds Fortified systems within 20 LY and Stronghold systems "
+            "within 30 LY of the selected reference system. Especially useful when that system "
+            "is an Acquisition target. Works with other reference systems too."
+        )
+        self._support_help_popup = None
+
+        def show(_event=None):
+            self._show_information_popup(button, "_support_help_popup", help_text)
+
+        button = self._make_information_control(
+            self._power_states_box, show,
+            lambda _event: self._hide_information_popup("_support_help_popup"),
+        )
+        button.place(x=118, y=68, width=24, height=24)
+
+    def _collect_config(self):
+        config = super()._collect_config()
+        config["support_systems"] = self.support_systems_var.get()
+        return config
+
+    def _clear_scan_filters(self):
+        super()._clear_scan_filters()
+        self.support_systems_var.set(False)
+
     def _position_system_filter_controls(self):
         placements = {
             "_faction_box": (18, self.SYSTEM_FILTERS_TOP_ROW_Y, 237, 55),
-            "_power_box": (285, self.SYSTEM_FILTERS_TOP_ROW_Y, 225, 55),
+            "_power_box": (285, self.SYSTEM_FILTERS_Y + 9, 225, 55),
             "_reference_box": (18, self.SYSTEM_FILTERS_BOTTOM_ROW_Y, 142, 55),
             "_distance_box": (165, self.SYSTEM_FILTERS_BOTTOM_ROW_Y, 90, 55),
-            "_power_states_box": (285, self.SYSTEM_FILTERS_BOTTOM_ROW_Y, 225, 70),
+            "_power_states_box": (285, self.SYSTEM_FILTERS_Y + 65, 225, 94),
         }
         for name, (x, y, width, height) in placements.items():
             frame = getattr(self, name, None)
@@ -314,7 +378,7 @@ class FinderV8FinalBaseApp(FinderV8VisualApp):
             bd=0,
             highlightthickness=0,
         )
-        self._system_filters_caption.place(x=10, y=7, width=160, height=25)
+        self._system_filters_caption.place(x=10, y=7, width=160, height=20)
         self._position_system_filter_controls()
 
     def _refresh_unified_system_filters_panel(self):
@@ -415,6 +479,8 @@ class FinderV8FinalBaseApp(FinderV8VisualApp):
 
     def _style_mockup_entry(self, entry):
         try:
+            if entry.master is getattr(self, "_distance_box", None):
+                entry.configure(disabledbackground=THEME["field"], disabledforeground=THEME["muted"])
             entry.configure(
                 bg=THEME["field"],
                 fg=THEME["text"],
@@ -729,7 +795,6 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
     FILTER_MENU_MIN_WIDTH = 180
     FILTER_MENU_MAX_WIDTH = 420
     FILTER_MENU_MAX_LIST_HEIGHT = 300
-    FILTER_MENU_ROW_HEIGHT = 28
 
     def _configure_styles(self):
         super()._configure_styles()
@@ -892,6 +957,13 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
 
     def _show_result_context_menu(self, event):
         tree = event.widget
+        volcanism_column = False
+        if tree is self.planet_tree:
+            column = tree.identify_column(event.x)
+            volcanism_column = bool(column and tree.column(column, "id") == "Volcanism")
+            if volcanism_column and tree.identify_region(event.x, event.y) == "heading":
+                self._show_column_filter("planets", "Volcanism")
+                return "break"
         iid = tree.identify_row(event.y)
         if not iid:
             self._dismiss_custom_popup()
@@ -917,6 +989,16 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
                 bool(system_count),
             ),
         ]
+        if volcanism_column:
+            items.append(("Filter Volcanism", lambda: self._show_column_filter("planets", "Volcanism"), True))
+        if tree is self.community_tree:
+            coordinates = None
+            if {"Latitude", "Longitude"} <= set(tree["columns"]):
+                coordinates = format_deposit_coordinates(
+                    tree.set(iid, "Latitude"), tree.set(iid, "Longitude"),
+                )
+            items.append(("Copy Coordinates", lambda: self._copy_deposit_coordinates(coordinates),
+                          coordinates is not None))
         if row_count == 1 and system_count == 1:
             items.extend(
                 [
@@ -929,8 +1011,14 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
         self._show_custom_popup(items, event.x_root, event.y_root, min_width=215)
         return "break"
 
+    def _copy_deposit_coordinates(self, coordinates):
+        if coordinates is not None:
+            self.clipboard_clear()
+            self.clipboard_append(coordinates)
+
     def _show_column_filter(self, table, column):
         selected = self._column_filter_state[table].get(column)
+        multiple = self._is_volcanism_filter(table, column)
         choices = self._choices_for_column(table, column)
         labels = [self._filter_label(value) for value in choices]
         self._dismiss_custom_popup()
@@ -952,13 +1040,35 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
             min(self.FILTER_MENU_MAX_WIDTH, menu_font.measure(longest) + 34),
         )
 
+        entries = {}
+
+        def is_selected(value):
+            if multiple and isinstance(selected, frozenset):
+                return value in selected
+            return value == selected
+
+        def entry_colours(value):
+            if is_selected(value):
+                return self.MENU_SELECTED_BG, self.MENU_SELECTED_TEXT
+            return self.MENU_BG, self.MENU_TEXT
+
         def choose(value):
+            nonlocal selected
+            if multiple and value is not None:
+                active = selected if isinstance(selected, frozenset) else frozenset(
+                    () if selected is None else (selected,)
+                )
+                selected = active.symmetric_difference((value,)) or None
+                self._set_column_filter(table, column, selected)
+                for item, entry in entries.items():
+                    bg, fg = entry_colours(item)
+                    entry.configure(bg=bg, fg=fg)
+                return
             self._dismiss_custom_popup()
             self.after_idle(lambda v=value: self._set_column_filter(table, column, v))
 
-        def make_entry(parent, text, value, is_selected):
-            normal_bg = self.MENU_SELECTED_BG if is_selected else self.MENU_BG
-            normal_fg = self.MENU_SELECTED_TEXT if is_selected else self.MENU_TEXT
+        def make_entry(parent, text, value):
+            normal_bg, normal_fg = entry_colours(value)
             entry = tk.Label(
                 parent,
                 text=text,
@@ -977,18 +1087,12 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
             entry.pack(fill="x")
             entry.bind(
                 "<Enter>",
-                lambda _e, w=entry, fg=normal_fg: w.configure(
-                    bg=self.MENU_HOVER,
-                    fg=fg,
-                ),
+                lambda _e: entry.configure(bg=self.MENU_HOVER, fg=entry_colours(value)[1]),
                 add="+",
             )
             entry.bind(
                 "<Leave>",
-                lambda _e, w=entry, bg=normal_bg, fg=normal_fg: w.configure(
-                    bg=bg,
-                    fg=fg,
-                ),
+                lambda _e: entry.configure(bg=entry_colours(value)[0], fg=entry_colours(value)[1]),
                 add="+",
             )
             entry.bind(
@@ -996,9 +1100,9 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
                 lambda _e, v=value: choose(v),
                 add="+",
             )
-            return entry
+            entries[value] = entry
 
-        make_entry(inner, "All", None, selected is None)
+        make_entry(inner, "All", None)
         tk.Frame(
             inner,
             bg=self.MENU_SEPARATOR,
@@ -1006,15 +1110,6 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
             highlightthickness=0,
             height=1,
         ).pack(fill="x", padx=7, pady=(3, 4))
-
-        list_height = min(
-            max(self.FILTER_MENU_ROW_HEIGHT, len(choices) * self.FILTER_MENU_ROW_HEIGHT),
-            self.FILTER_MENU_MAX_LIST_HEIGHT,
-        )
-        needs_scroll = (
-            len(choices) * self.FILTER_MENU_ROW_HEIGHT
-            > self.FILTER_MENU_MAX_LIST_HEIGHT
-        )
 
         if choices:
             list_host = tk.Frame(inner, bg=self.MENU_BG, bd=0, highlightthickness=0)
@@ -1026,22 +1121,15 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
                 highlightthickness=0,
                 relief="flat",
                 width=content_width,
-                height=list_height,
+                height=1,
             )
-            if needs_scroll:
-                scrollbar = ttk.Scrollbar(
-                    list_host,
-                    orient="vertical",
-                    command=canvas.yview,
-                    style="Vertical.TScrollbar",
-                )
-                canvas.configure(yscrollcommand=scrollbar.set)
-                scrollbar.pack(side="right", fill="y")
-            canvas.pack(side="left", fill="both", expand=True)
+            list_host.grid_columnconfigure(0, weight=1)
+            list_host.grid_rowconfigure(0, weight=1)
+            canvas.grid(row=0, column=0, sticky="nsew")
             list_frame = tk.Frame(canvas, bg=self.MENU_BG, bd=0, highlightthickness=0)
             window_id = canvas.create_window((0, 0), window=list_frame, anchor="nw")
             for value, label in zip(choices, labels):
-                make_entry(list_frame, label, value, value == selected)
+                make_entry(list_frame, label, value)
 
             def sync_scroll_region(_event=None):
                 try:
@@ -1057,9 +1145,25 @@ class FinderV8FinalUIApp(FinderV8FinalBaseApp):
 
             list_frame.bind("<Configure>", sync_scroll_region, add="+")
             canvas.bind("<Configure>", sync_list_width, add="+")
+            popup.update_idletasks()
+            full_height = list_frame.winfo_reqheight()
+            fixed_height = popup.winfo_reqheight() - canvas.winfo_reqheight()
+            available_height = max(1, popup.winfo_screenheight() - fixed_height)
+            list_height = min(full_height, available_height, self.FILTER_MENU_MAX_LIST_HEIGHT)
+            canvas.configure(height=list_height)
             sync_scroll_region()
 
-            if needs_scroll:
+            if full_height > list_height:
+                scrollbar = ttk.Scrollbar(
+                    list_host,
+                    orient="vertical",
+                    command=canvas.yview,
+                    style="Vertical.TScrollbar",
+                )
+                canvas.configure(yscrollcommand=scrollbar.set)
+                scrollbar.grid(row=0, column=1, sticky="ns")
+                content_width += scrollbar.winfo_reqwidth()
+
                 def on_mousewheel(event):
                     try:
                         steps = int(-event.delta / 120)

@@ -24,16 +24,17 @@ def shared_state_display(record, now=None):
     label = "Depleted"
     try:
         reference_now = now or datetime.now(timezone.utc)
+        today = reference_now.astimezone(timezone.utc).date()
+        day = None
         if isinstance(original, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", original):
             day = date.fromisoformat(original)
-            if day <= reference_now.astimezone(timezone.utc).date():
-                months = ("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")
-                label += f" — {months[day.month-1]} {day.day}, {day.year}"
         elif isinstance(original, str):
             stamp = datetime.fromisoformat(original.replace("Z", "+00:00"))
             if stamp.utcoffset() is not None and stamp <= reference_now:
-                days = (reference_now.astimezone(timezone.utc).date()-stamp.astimezone(timezone.utc).date()).days
-                label += " — today" if days == 0 else f" — {days} day{'' if days == 1 else 's'} ago"
+                day = stamp.astimezone(timezone.utc).date()
+        if day is not None and day <= today:
+            days = (today - day).days
+            label += " — today" if days == 0 else f" — {days} day{'s' if days != 1 else ''} ago"
     except (ValueError, TypeError, OverflowError):
         pass
     return label, str(original or ""), description

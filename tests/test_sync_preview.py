@@ -8,14 +8,14 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import rhinospotter_sync_service as finder
-from edmc_plugin.EDHF_Community_Navigator import rhinospotter_client as plugin
-from edmc_plugin.EDHF_Community_Navigator.sync_plan import (
+from edmc_plugin.EDHF_Alliance_Community_Deposits import rhinospotter_client as plugin
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_plan import (
     apply_credential_availability,
     build_sync_plan,
     record_fingerprint,
     load_source_module,
 )
-from edmc_plugin.EDHF_Community_Navigator.sync_preview_dialog import confirmation_enabled
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_preview_dialog import confirmation_enabled
 
 
 def record(source_id, commander="CMDR", amount="Rich"):

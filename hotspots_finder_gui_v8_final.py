@@ -35,7 +35,14 @@ from hotspots_finder_gui_v8_ui import FinderV8FinalUIApp as _BaseFinalApp
 
 
 PUBLIC_APP_TITLE = "ED Hotspots Finder - Rings & Planets"
-PUBLIC_APP_VERSION = "v1.0.5"
+PUBLIC_APP_VERSION = "v1.0.6"
+SETTINGS_HEIGHT = 770
+FRONTIER_ATTRIBUTION = (
+    "ED Hotspots Finder – Rings & Planets was created using assets and imagery from Elite Dangerous, "
+    "with the permission of Frontier Developments plc, for non-commercial purposes. "
+    "It is not endorsed by nor reflects the views or opinions of Frontier Developments "
+    "and no employee of Frontier Developments was involved in the making of it."
+)
 base_gui.APP_TITLE = PUBLIC_APP_TITLE
 community_gui.APP_TITLE = PUBLIC_APP_TITLE
 settings_gui.APP_TITLE = PUBLIC_APP_TITLE
@@ -58,7 +65,6 @@ DEFAULT_UI_SCALE = 1.15
 
 PRIORITY_POWERS = (
     "Edmund Mahon",
-    "Nakato Kaine",
 )
 ALLOWED_POWERS = (
     "Edmund Mahon",
@@ -907,7 +913,7 @@ class FinderV8FinalApp(_BaseFinalApp):
         except (AttributeError, tk.TclError):
             pass
 
-    def _center_settings_window(self, window, width=600, height=700):
+    def _center_settings_window(self, window, width=600, height=SETTINGS_HEIGHT):
         try:
             self.update_idletasks()
             screen_width = self.winfo_screenwidth()
@@ -968,7 +974,7 @@ class FinderV8FinalApp(_BaseFinalApp):
             # Move the already-mapped transparent window into its final position,
             # settle geometry, then make it visible without a native map event.
             window.attributes("-alpha", 0.0)
-            self._center_settings_window(window, 600, 700)
+            self._center_settings_window(window, 600, SETTINGS_HEIGHT)
             window.update_idletasks()
             window.attributes("-alpha", 1.0)
             try:
@@ -1077,7 +1083,7 @@ class FinderV8FinalApp(_BaseFinalApp):
 
         try:
             width = 600
-            height = 700
+            height = SETTINGS_HEIGHT
             self._center_settings_window(window, width, height)
             if update_check is not None:
                 update_check.configure(
@@ -1094,40 +1100,45 @@ class FinderV8FinalApp(_BaseFinalApp):
             pass
 
         theme = visual_theme.THEME
-        tk.Label(application_panel, text="Developed by CMDR LittleJacket",
-                 bg=theme["panel"], fg=theme["muted"], font=("Segoe UI", 8),
-                 anchor="w").place(x=12, y=100, width=220, height=20)
-        tk.Frame(application_panel, bg=theme["line"], bd=0).place(x=12, y=96, width=540, height=1)
-        repo_link = tk.Label(
-            application_panel,
-            text="GitHub Repository",
-            bg=theme["panel"],
-            fg=theme["accent"],
-            font=("Segoe UI", 8),
-            anchor="w",
-            cursor="hand2",
-            bd=0,
-            highlightthickness=0,
+        credits = tk.Frame(window, bg=theme["bg"])
+        window._edhf_credits = credits
+        tk.Label(credits, text="Developed by CMDR LittleJacket",
+                 bg=theme["bg"], fg=theme["muted"], font=("Segoe UI", 8),
+                 anchor="w").place(x=12, y=0, width=220, height=20)
+        def settings_link(text, url, *, x, y, width):
+            link = tk.Label(credits, text=text, bg=theme["bg"], fg=theme["accent"],
+                            font=("Segoe UI", 8), anchor="w", cursor="hand2",
+                            bd=0, highlightthickness=0)
+            link.place(x=x, y=y, width=width, height=20)
+            link.bind("<Button-1>", lambda _event: ui_theme.webbrowser.open_new_tab(url))
+            link.bind("<Enter>", lambda _event: link.configure(fg=visual_theme.THEME["accent2"]))
+            link.bind("<Leave>", lambda _event: link.configure(fg=visual_theme.THEME["accent"]))
+
+        settings_link("GitHub Repository",
+                      "https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin",
+                      x=248, y=0, width=122)
+        tk.Frame(credits, bg=theme["line"], bd=0).place(x=12, y=22, width=540, height=1)
+        tk.Label(credits, text="Third-party integration", bg=theme["bg"], fg=theme["muted"],
+                 font=("Segoe UI", 8, "bold"), anchor="w", padx=0,
+                 ).place(x=12, y=27, width=530, height=18)
+        integration = tk.Label(
+            credits, text="RhinoSpotter is an independent project developed by Fumlop and is not affiliated with ED Hotspots Finder.",
+            bg=theme["bg"], fg=theme["muted"], font=("Segoe UI", 8),
+            wraplength=ui_scale_runtime.px(530), anchor="nw", justify="left", padx=0, pady=0,
         )
-        repo_link.place(x=248, y=100, width=122, height=20)
-        repo_link.bind(
-            "<Button-1>",
-            lambda _event: ui_theme.webbrowser.open_new_tab(
-                "https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin"
-            ),
+        integration.place(x=12, y=47, width=530)
+        link_y = 49 + ui_scale_runtime.logical_px(integration.winfo_reqheight())
+        settings_link("RhinoSpotter GitHub Repository", layout_metrics.RHINOSPOTTER_REPOSITORY_URL,
+                      x=12, y=link_y, width=240)
+        tk.Frame(credits, bg=theme["line"], bd=0).place(x=12, y=link_y+22, width=540, height=1)
+        frontier = tk.Label(
+            credits, text=FRONTIER_ATTRIBUTION, bg=theme["bg"], fg=theme["muted"],
+            font=("Segoe UI", 8), wraplength=ui_scale_runtime.px(530),
+            anchor="nw", justify="left", padx=0, pady=0,
         )
-        repo_link.bind(
-            "<Enter>",
-            lambda _event, widget=repo_link: widget.configure(
-                fg=visual_theme.THEME["accent2"]
-            ),
-        )
-        repo_link.bind(
-            "<Leave>",
-            lambda _event, widget=repo_link: widget.configure(
-                fg=visual_theme.THEME["accent"]
-            ),
-        )
+        frontier_y = link_y + 29
+        frontier.place(x=12, y=frontier_y, width=530)
+        window._edhf_credits_height = frontier_y + ui_scale_runtime.logical_px(frontier.winfo_reqheight())
 
         tk.Label(
             application_panel,
@@ -1241,9 +1252,9 @@ class FinderV8FinalApp(_BaseFinalApp):
         try:
             self._style_mockup_controls(window)
             self._style_classic_widget_tree(window)
-            self._center_settings_window(window, 600, 700)
+            self._center_settings_window(window, 600, SETTINGS_HEIGHT)
             window.update_idletasks()
-            self._center_settings_window(window, 600, 700)
+            self._center_settings_window(window, 600, SETTINGS_HEIGHT)
             window.update_idletasks()
 
             if getattr(self, "_prebuilding_settings_window", False):
@@ -1275,19 +1286,12 @@ class FinderV8FinalApp(_BaseFinalApp):
 
         theme = visual_theme.THEME
         text_frame = text.master
-        helper_label = next(
-            (
-                child
-                for child in panel.winfo_children()
-                if isinstance(child, tk.Label)
-                and str(child.cget("text") or "").startswith("Leave empty")
-            ),
-            None,
-        )
+        helper_label = getattr(self, "_system_input_help", None)
+        input_width = layout_metrics.LAYOUT["_systems_panel"][2] - 18
 
         try:
             text_frame.configure(bg=theme["panel"])
-            text_frame.place_configure(x=9, y=52, width=207, height=300)
+            text_frame.place_configure(x=9, y=52, width=input_width, height=300)
             self._style_mockup_text(text)
             self._style_classic_widget_tree(text_frame)
         except (AttributeError, tk.TclError):
@@ -1298,12 +1302,12 @@ class FinderV8FinalApp(_BaseFinalApp):
                 helper_label.configure(
                     bg=theme["panel"],
                     fg=theme["muted"],
-                    wraplength=ui_scale_runtime.px(205),
+                    wraplength=ui_scale_runtime.px(input_width - 4),
                     justify="left",
                     anchor="nw",
                     font=("Segoe UI", 8),
                 )
-                helper_label.place_configure(x=9, y=361, width=207, height=38)
+                helper_label.place_configure(x=9, y=361, width=input_width, height=38)
             except tk.TclError:
                 pass
 
@@ -1553,6 +1557,7 @@ class FinderV8FinalApp(_BaseFinalApp):
         return canonical_systems
 
     def _scan_worker(self, config):
+        generation = (config or {}).get("community_generation")
         try:
             normalized_config = dict(config or {})
             normalized_config["systems"] = self._canonicalize_manual_systems(
@@ -1562,11 +1567,17 @@ class FinderV8FinalApp(_BaseFinalApp):
                 normalized_config,
                 cancel_event=self.cancel_event,
             )
-            self.after(0, self._scan_complete, result)
+            self.after(0, self._deliver_scan_result, generation, self._scan_complete, result)
         except scan_engine.ScanCancelled:
-            self.after(0, self._scan_cancelled)
+            self.after(0, self._deliver_scan_result, generation, self._scan_cancelled)
         except Exception as exc:
-            self.after(0, self._scan_failed, str(exc))
+            self.after(0, self._deliver_scan_result, generation, self._scan_failed, str(exc))
+
+    def _deliver_scan_result(self, generation, callback, *args):
+        if generation is None or generation == self._community_credentials_generation:
+            callback(*args)
+        else:
+            self._finish_scan("Commander or API key changed. Start the scan again.")
 
     def _scan_complete(self, result):
         try:

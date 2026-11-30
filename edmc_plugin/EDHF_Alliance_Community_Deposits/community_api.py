@@ -16,7 +16,7 @@ REQUEST_TIMEOUT = 20
 MAX_BATCH_SIZE = 5
 # Pace distinct batches below the existing 60 writes/minute/key budget.
 BATCH_PAUSE_SECONDS = 1.1
-USER_AGENT = "Hotspots-Finder-Deposits-Companion/1.0.5"
+USER_AGENT = "Hotspots-Finder-Deposits-Companion/1.0.6"
 
 
 class CommunityAPIError(BatchHTTPError):

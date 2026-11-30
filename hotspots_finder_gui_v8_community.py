@@ -11,10 +11,11 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
+import app_settings
 import community_deposits
 import results_export
 import rhinospotter_sync_service
-from edmc_plugin.EDHF_Community_Navigator.sync_preview_dialog import show_sync_preview
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_preview_dialog import show_sync_preview
 from hotspots_finder_gui_v8 import APP_TITLE, COLORS, FinderV8App
 
 
@@ -22,6 +23,11 @@ COMMUNITY_FALLBACK_HEADERS = list(community_deposits.COMMUNITY_HEADERS)
 
 
 class FinderV8CommunityApp(FinderV8App):
+    def __init__(self):
+        self._community_credentials_generation = 0
+        super().__init__()
+        self.community_access_var = tk.StringVar(master=self, value="Permissions not checked")
+
     def _build_ui(self):
         self.community_deposits_enabled = tk.BooleanVar(master=self, value=False)
         self.community_commodity_filter = tk.StringVar(master=self, value="All")
@@ -175,6 +181,9 @@ class FinderV8CommunityApp(FinderV8App):
     def _collect_config(self):
         config = super()._collect_config()
         config["community_deposits_enabled"] = self.community_deposits_enabled.get()
+        if config["community_deposits_enabled"]:
+            config["community_commander"] = self._active_community_commander()
+            config["community_generation"] = self._community_credentials_generation
         return config
 
     def _scan_complete(self, result):
@@ -293,13 +302,20 @@ class FinderV8CommunityApp(FinderV8App):
 
         return "Results", None
 
+    def _tree_result_value(self, tree, iid, column):
+        original = getattr(tree, "_full_result_cells", {}).get(iid, {})
+        if column in original:
+            value = original[column]
+            return "" if value is None else str(value)
+        return tree.set(iid, column)
+
     def _visible_tree_data(self, tree):
         if tree is None:
             return [], []
 
         headers = list(tree["columns"])
         rows = [
-            [tree.set(iid, header) for header in headers]
+            [self._tree_result_value(tree, iid, header) for header in headers]
             for iid in tree.get_children("")
         ]
         return headers, rows
@@ -381,6 +397,12 @@ class FinderV8CommunityApp(FinderV8App):
             parent=self,
         )
 
+    def _active_community_commander(self):
+        settings = getattr(self, "v8_settings", None)
+        if settings is None:
+            settings = app_settings.load_settings()
+        return settings.get("community_api", {}).get("commander", "")
+
     def start_rhino_upload(self):
         if self.rhino_upload_running:
             return
@@ -393,6 +415,11 @@ class FinderV8CommunityApp(FinderV8App):
             )
             return
 
+        commander = self._active_community_commander()
+        if not commander:
+            messagebox.showwarning(APP_TITLE, "Select a Commander in Settings.", parent=self)
+            return
+
         self.rhino_upload_running = True
         self.rhino_upload_button.configure(state="disabled")
         self.scan_button.configure(state="disabled")
@@ -401,24 +428,48 @@ class FinderV8CommunityApp(FinderV8App):
 
         systems = self._system_list()
         refresh_after_upload = self.community_deposits_enabled.get() and bool(systems)
-
+        context = (
+            self._community_credentials_generation, commander,
+            app_settings.resolve_rhinospotter_data_path(getattr(self, "v8_settings", {})),
+        )
         threading.Thread(
             target=self._rhino_preview_worker,
-            args=(systems, refresh_after_upload),
+            args=(context, systems, refresh_after_upload),
             daemon=True,
         ).start()
 
-    def _rhino_sync_preview(self):
-        return rhinospotter_sync_service.preview_sync()
+    def _deliver_rhino_result(self, context, callback=None, *args):
+        if context[0] != self._community_credentials_generation:
+            self._finish_rhino_upload("Commander or API key changed. Start Sync again.")
+        elif callback is not None:
+            callback(*args)
 
-    def _rhino_preview_worker(self, systems, refresh_after_upload):
+    @staticmethod
+    def _require_community_write(commander):
+        access = community_deposits.profile_access(commander)
+        if access == "missing":
+            raise community_deposits.CommunityDepositsError(
+                "Configure a Community Deposits API key for the Commander in Settings."
+            )
+        if access != "write":
+            raise community_deposits.CommunityDepositsError(
+                "This Commander has Read-only access. Sync requires Write permission."
+            )
+
+    def _rhino_preview_worker(self, context, systems, refresh_after_upload):
+        generation, commander, data_path = context
+        if generation != self._community_credentials_generation:
+            self.after(0, self._deliver_rhino_result, context)
+            return
         try:
-            plan = self._rhino_sync_preview()
-            self.after(0, self._rhino_preview_ready, plan, systems, refresh_after_upload)
+            self._require_community_write(commander)
+            plan = rhinospotter_sync_service.preview_sync(data_path, commander=commander)
+            self.after(0, self._deliver_rhino_result, context, self._rhino_preview_ready,
+                       context, plan, systems, refresh_after_upload)
         except Exception as exc:
-            self.after(0, self._rhino_upload_failed, str(exc))
+            self.after(0, self._deliver_rhino_result, context, self._rhino_upload_failed, str(exc))
 
-    def _rhino_preview_ready(self, plan, systems, refresh_after_upload):
+    def _rhino_preview_ready(self, context, plan, systems, refresh_after_upload):
         theme_name = str(
             (getattr(self, "v8_settings", {}).get("application", {}) or {}).get(
                 "theme", "deep_black"
@@ -426,50 +477,47 @@ class FinderV8CommunityApp(FinderV8App):
         )
         palette = visual_theme.THEMES.get(theme_name, visual_theme.THEMES["deep_black"])
         confirmed = show_sync_preview(self, plan, palette=palette)
+        if context[0] != self._community_credentials_generation:
+            self._finish_rhino_upload("Commander or API key changed. Start Sync again.")
+            return
         if not confirmed:
             self._finish_rhino_upload("RhinoSpotter sync cancelled")
             return
         threading.Thread(
             target=self._rhino_upload_worker,
-            args=(systems, refresh_after_upload, plan["snapshot"]),
+            args=(context, systems, refresh_after_upload, plan["snapshot"]),
             daemon=True,
         ).start()
 
-    def _rhino_upload_worker(self, systems, refresh_after_upload, expected_snapshot):
+    def _rhino_upload_worker(self, context, systems, refresh_after_upload, expected_snapshot):
+        generation, commander, data_path = context
         try:
+            self._require_community_write(commander)
+            if generation != self._community_credentials_generation:
+                self.after(0, self._deliver_rhino_result, context)
+                return
             summary = rhinospotter_sync_service.confirm_sync(
-                None, expected_snapshot
+                data_path, expected_snapshot, commander=commander,
             )
             if summary.get("stale"):
-                self.after(
-                    0, self._rhino_preview_ready, summary["plan"],
-                    systems, refresh_after_upload,
-                )
+                self.after(0, self._deliver_rhino_result, context, self._rhino_preview_ready,
+                           context, summary["plan"], systems, refresh_after_upload)
                 return
 
-            community_headers = []
-            community_rows = []
+            community_headers, community_rows = [], []
             remote_changed = any(
                 int(summary.get(key, 0) or 0) > 0
                 for key in ("inserted", "matched", "updated")
             )
-            if refresh_after_upload and remote_changed:
-                community_headers, community_rows = (
-                    community_deposits.fetch_deposits_for_systems(
-                        systems,
-                        commander=self.v8_settings.get("community_api", {}).get("commander"),
-                    )
+            if refresh_after_upload and remote_changed and generation == self._community_credentials_generation:
+                community_headers, community_rows = community_deposits.fetch_deposits_for_systems(
+                    systems, commander=commander,
                 )
 
-            self.after(
-                0,
-                self._rhino_upload_complete,
-                summary,
-                community_headers,
-                community_rows,
-            )
+            self.after(0, self._deliver_rhino_result, context, self._rhino_upload_complete,
+                       summary, community_headers, community_rows)
         except Exception as exc:
-            self.after(0, self._rhino_upload_failed, str(exc))
+            self.after(0, self._deliver_rhino_result, context, self._rhino_upload_failed, str(exc))
 
     def _rhino_upload_complete(self, summary, community_headers, community_rows):
         if community_headers or community_rows:
@@ -478,31 +526,49 @@ class FinderV8CommunityApp(FinderV8App):
                 community_rows,
             )
 
-        from edmc_plugin.EDHF_Community_Navigator.batch_protocol import outcome_summary, sync_failure_text
+        from edmc_plugin.EDHF_Alliance_Community_Deposits.batch_protocol import outcome_summary, sync_failure_text
         text = outcome_summary(summary)
-        detail = sync_failure_text(summary, retry_command="Upload RhinoSpotter Deposits")
+        detail = sync_failure_text(summary, retry_command="Sync Deposits to Database")
         incomplete = bool(summary.get("errors") or summary.get("skipped") or summary.get("pending_reports") or summary.get("state_error"))
         self._finish_rhino_upload(text)
         notify = messagebox.showwarning if incomplete else messagebox.showinfo
         notify(APP_TITLE, text + ("\n\n" + detail if detail else ""), parent=self)
 
-    def _community_credentials_changed(self, commander):
-        generation = getattr(self, "_community_credentials_generation", 0) + 1
+    def _community_credentials_changed(self, commander, *, refresh_catalog=False):
+        generation = self._community_credentials_generation + 1
         self._community_credentials_generation = generation
         self._set_community_results(COMMUNITY_FALLBACK_HEADERS, [])
-        self.status_var.set("Verifying the new Community API Key…")
-        def apply(headers, rows, error=None):
+        self.community_access_var.set("Checking permissions…" if commander else "Select a Commander")
+        if not commander:
+            return
+
+        def apply(access, catalog):
             if self._community_credentials_generation != generation:
                 return
-            self._set_community_results(headers or COMMUNITY_FALLBACK_HEADERS, rows)
-            self.status_var.set("Community API Key could not be verified" if error else "Community API Key verified")
+            self.community_access_var.set({
+                "missing": "No API key configured",
+                "read": "Read-only",
+                "write": "Read and Write",
+                "error": "Could not verify API key",
+            }[access])
+            if catalog is not None:
+                headers, rows = catalog
+                self._set_community_results(headers or COMMUNITY_FALLBACK_HEADERS, rows)
+
         def verify():
             try:
-                headers, rows = community_deposits.fetch_all_deposits(commander=commander)
+                access = community_deposits.profile_access(commander)
             except Exception:
-                self.after(0, apply, None, [], True)
-            else:
-                self.after(0, apply, headers, rows)
+                self.after(0, apply, "error", None)
+                return
+            catalog = None
+            if refresh_catalog and access != "missing":
+                try:
+                    catalog = community_deposits.fetch_all_deposits(commander=commander)
+                except (community_deposits.CommunityDepositsError, OSError):
+                    pass
+            self.after(0, apply, access, catalog)
+
         threading.Thread(target=verify, daemon=True, name="Finder-Credential-Check").start()
 
     def _rhino_upload_failed(self, message):

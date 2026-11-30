@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 import community_deposits as finder
-from edmc_plugin.EDHF_Community_Navigator import community_api as edmc
-from edmc_plugin.EDHF_Community_Navigator.pagination import collect_pages
+from edmc_plugin.EDHF_Alliance_Community_Deposits import community_api as edmc
+from edmc_plugin.EDHF_Alliance_Community_Deposits.pagination import collect_pages
 
 
 class Response:

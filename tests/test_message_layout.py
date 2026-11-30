@@ -3,11 +3,11 @@ import tkinter as tk
 from tkinter import font as tkfont
 import unittest
 
-from edmc_plugin.EDHF_Community_Navigator.message_label import (
+from edmc_plugin.EDHF_Alliance_Community_Deposits.message_label import (
     MessageLabel, sync_message,
 )
-from edmc_plugin.EDHF_Community_Navigator.dialog_layout import DialogBody
-from edmc_plugin.EDHF_Community_Navigator.batch_protocol import outcome_summary, sync_failure_text
+from edmc_plugin.EDHF_Alliance_Community_Deposits.dialog_layout import DialogBody
+from edmc_plugin.EDHF_Alliance_Community_Deposits.batch_protocol import outcome_summary, sync_failure_text
 
 
 class MessageLayoutTests(unittest.TestCase):
@@ -22,6 +22,13 @@ class MessageLayoutTests(unittest.TestCase):
 
     def settle(self):
         self.root.update()
+
+    def test_sync_summary_distinguishes_sends_confirmed_and_sync_pending(self):
+        summary = dict(inserted=6, updated=2, matched=3, unchanged=1, local_unchanged=141,
+                       synced=153, skipped=4, pending_reports=[{}])
+        self.assertEqual(outcome_summary(summary),
+                         "6 New · 2 Modified · 3 Matched · 141 Already confirmed · "
+                         "1 Unchanged on server · 4 Skipped · 1 Sync Pending")
 
     def test_long_messages_wrap_without_expanding_host_and_shrink_after_resize(self):
         frame = tk.Frame(self.root)
@@ -113,10 +120,10 @@ class MessageLayoutTests(unittest.TestCase):
                          sync_failure_text(summary).replace("; ", ". ").lower())
         self.assertEqual(text.splitlines()[1:3], ["Outdated source version: 1 skipped.",
                          "Edit or re-mark in RhinoSpotter to supply a valid newer version."])
-        self.assertIn("2 Pending — correct the API Key", text)
-        self.assertIn("5 Pending — use Sync Bookmarks to retry", text)
+        self.assertIn("2 Sync Pending — correct the API Key", text)
+        self.assertIn("5 Sync Pending — use Sync Bookmarks to retry", text)
         self.assertEqual(sync_message(dict(synced=12, skipped=0, pending_reports=[])),
-                         "12 Synced · 0 Skipped · 0 Pending")
+                         "12 Confirmed · 0 Skipped · 0 Sync Pending")
 
 
 if __name__ == "__main__":

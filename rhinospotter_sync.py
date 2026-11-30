@@ -1,4 +1,4 @@
-from edmc_plugin.EDHF_Community_Navigator.batch_protocol import BatchHTTPError
+from edmc_plugin.EDHF_Alliance_Community_Deposits.batch_protocol import BatchHTTPError
 import argparse
 import hashlib
 import json
@@ -10,9 +10,9 @@ import urllib.request
 from contextlib import closing
 from pathlib import Path
 
-from edmc_plugin.EDHF_Community_Navigator.api_credentials import get_api_key
-from edmc_plugin.EDHF_Community_Navigator.sync_state_lock import sync_state_mutex
-from edmc_plugin.EDHF_Community_Navigator.sync_plan import (
+from edmc_plugin.EDHF_Alliance_Community_Deposits.api_credentials import get_api_key
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_state_lock import sync_state_mutex
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_plan import (
     load_source_module,
     record_fingerprint as _shared_record_fingerprint,
     record_state_key as _shared_record_state_key,
@@ -24,7 +24,7 @@ API_URL = (
     "littlejacket99.workers.dev/v1/deposits/batch"
 )
 
-USER_AGENT = "ED-Hotspots-Finder-Rings-and-Planets/1.0.5"
+USER_AGENT = "ED-Hotspots-Finder-Rings-and-Planets/1.0.6"
 
 MAX_BATCH_SIZE = 5
 
@@ -809,7 +809,7 @@ def main():
         print("The source or sync state changed. Review a new preview before syncing.")
         return
 
-    from edmc_plugin.EDHF_Community_Navigator.batch_protocol import sync_failure_text
+    from edmc_plugin.EDHF_Alliance_Community_Deposits.batch_protocol import sync_failure_text
     partial = bool(result.get("errors") or result.get("state_error"))
     print("Synchronization partial." if partial else "Synchronization completed.")
     print(f"New deposits: {result.get('inserted', 0)}")

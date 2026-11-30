@@ -59,14 +59,19 @@ class VisualPolishTests(unittest.TestCase):
                                 and w.cget("text") == "GitHub Repository")
                     for widget, x in ((credit, 12), (link, 248)):
                         self.assertEqual(widget.winfo_x(), ui_scale_runtime.px(x))
-                        self.assertEqual(widget.winfo_y(), ui_scale_runtime.px(100))
+                        self.assertEqual(widget.winfo_y(), 0)
                         self.assertLessEqual(widget.winfo_y() + widget.winfo_height(),
                                              widget.master.winfo_height())
                     separator = next(w for w in credit.master.winfo_children()
                                      if isinstance(w, tk.Frame) and w.winfo_height() == ui_scale_runtime.px(1)
                                      and w.winfo_width() == ui_scale_runtime.px(540))
-                    self.assertEqual(separator.winfo_y(), ui_scale_runtime.px(96))
-                    self.assertLess(separator.winfo_y() + separator.winfo_height(), credit.winfo_y())
+                    self.assertEqual(separator.winfo_y(), ui_scale_runtime.px(22))
+                    self.assertGreater(separator.winfo_y(), credit.winfo_y() + credit.winfo_height())
+                    attribution = next(w for w in credit.master.winfo_children() if isinstance(w, tk.Label)
+                                       and "with the permission of Frontier" in w.cget("text"))
+                    self.assertLess(separator.winfo_y() + separator.winfo_height(), attribution.winfo_y())
+                    self.assertLessEqual(attribution.winfo_y() + attribution.winfo_reqheight(),
+                                         credit.master.winfo_height())
                     self.gui.destroy_app(app)
 
     def test_tooltip_exact_text_and_existing_style(self):

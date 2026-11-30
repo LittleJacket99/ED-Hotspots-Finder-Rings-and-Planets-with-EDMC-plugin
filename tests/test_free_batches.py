@@ -4,8 +4,8 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 import rhinospotter_sync_service as finder
-from edmc_plugin.EDHF_Community_Navigator import rhinospotter_client as edmc
-from edmc_plugin.EDHF_Community_Navigator.sync_plan import build_sync_plan
+from edmc_plugin.EDHF_Alliance_Community_Deposits import rhinospotter_client as edmc
+from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_plan import build_sync_plan
 
 class FreeBatchTests(unittest.TestCase):
     def run_sync(self,module,records,state,send):

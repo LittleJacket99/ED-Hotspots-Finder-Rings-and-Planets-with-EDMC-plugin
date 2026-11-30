@@ -5,8 +5,8 @@ import requests
 
 import community_deposits
 import rhinospotter_sync
-from edmc_plugin.EDHF_Community_Navigator import community_api
-from edmc_plugin.EDHF_Community_Navigator.batch_protocol import (
+from edmc_plugin.EDHF_Alliance_Community_Deposits import community_api
+from edmc_plugin.EDHF_Alliance_Community_Deposits.batch_protocol import (
     BatchProtocolError,
     validate_batch_request,
     validate_batch_response,
@@ -137,8 +137,8 @@ class RequestAuthenticationTests(unittest.TestCase):
 
     def test_read_and_batch_use_same_shared_credential_accessor(self):
         import community_deposits
-        from edmc_plugin.EDHF_Community_Navigator import api_credentials
-        from edmc_plugin.EDHF_Community_Navigator import rhinospotter_client
+        from edmc_plugin.EDHF_Alliance_Community_Deposits import api_credentials
+        from edmc_plugin.EDHF_Alliance_Community_Deposits import rhinospotter_client
 
         self.assertIs(community_deposits.get_api_key, api_credentials.get_api_key)
         self.assertIs(community_api.get_api_key, api_credentials.get_api_key)

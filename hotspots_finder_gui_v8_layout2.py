@@ -2,6 +2,7 @@
 
 """v8 layout based on the user's latest wireframe."""
 
+from decimal import Decimal, InvalidOperation
 import threading
 import tkinter as tk
 import webbrowser
@@ -15,9 +16,9 @@ from hotspots_finder_gui_v8_polish import FinderV8PolishApp as BasePolishApp
 
 LAYOUT = {
     "_hotspots_box": (18, 92, 250, 130),
-    "_planets_box": (18, 232, 250, 130),
-    "_community_box": (18, 372, 250, 195),
-    "_systems_panel": (285, 92, 225, 420),
+    "_planets_box": (18, 232, 250, 162),
+    "_community_box": (18, 404, 250, 163),
+    "_systems_panel": (285, 92, 230, 420),
     "_faction_box": (18, 620, 237, 55),
     "_power_box": (285, 620, 225, 55),
     "_power_states_box": (285, 680, 225, 70),
@@ -224,8 +225,15 @@ class FinderV8Layout2App(BasePolishApp):
         self.rhino_upload_button.configure(text="Sync Deposits to Database")
         self.rhino_upload_button.place_configure(x=7, y=58, width=190, height=30)
 
-        self.rhino_help_button = tk.Label(
-            self._community_box,
+        self.rhino_help_button = self._make_information_control(
+            self._community_box, self._show_rhino_upload_help, self._hide_rhino_upload_help,
+        )
+        self.rhino_help_button.place(x=203, y=61, width=24, height=24)
+
+    @staticmethod
+    def _make_information_control(parent, show, hide):
+        label = tk.Label(
+            parent,
             text="?",
             bg="#3a4148",
             fg=COLORS["text"],
@@ -234,31 +242,28 @@ class FinderV8Layout2App(BasePolishApp):
             font=("Segoe UI", 10, "bold"),
             cursor="question_arrow",
         )
-        self.rhino_help_button.place(x=203, y=61, width=24, height=24)
-        self.rhino_help_button.bind("<Enter>", self._show_rhino_upload_help)
-        self.rhino_help_button.bind("<Leave>", self._hide_rhino_upload_help)
-
-        self.get_rhinospotter_button = tk.Button(
-            self._community_box,
-            text="Get RhinoSpotter by Fumlop",
-            command=self._open_rhinospotter_repository,
-            bg="#3a4148",
-            fg=COLORS["text"],
-            activebackground="#46515c",
-            activeforeground=COLORS["text"],
-            relief="flat",
-            padx=8,
-            pady=2,
-            font=("Segoe UI", 9),
-        )
-        self.get_rhinospotter_button.place(x=7, y=104, width=190, height=30)
-
-    @staticmethod
-    def _open_rhinospotter_repository():
-        webbrowser.open(RHINOSPOTTER_REPOSITORY_URL, new=2)
+        label.bind("<Enter>", show)
+        label.bind("<Leave>", hide)
+        label.bind("<Button-1>", show)
+        label.bind("<space>", show)
+        label.configure(takefocus=True)
+        return label
 
     def _show_rhino_upload_help(self, _event=None):
-        if self._rhino_help_popup is not None:
+        self._show_information_popup(
+            self.rhino_help_button, "_rhino_help_popup",
+            "Reads deposit reports saved locally by RhinoSpotter and syncs "
+            "them with the Community Deposits database. Matching reports "
+            "are updated instead of being duplicated.\n\n"
+            "Community Deposits are accessible only to authorized users "
+            "through a valid API key, configurable in Settings.",
+        )
+
+    def _hide_rhino_upload_help(self, _event=None):
+        self._hide_information_popup("_rhino_help_popup")
+
+    def _show_information_popup(self, anchor, attribute, text):
+        if getattr(self, attribute, None) is not None:
             return
 
         popup = tk.Toplevel(self)
@@ -268,36 +273,22 @@ class FinderV8Layout2App(BasePolishApp):
         except tk.TclError:
             pass
 
-        x = self.rhino_help_button.winfo_rootx() + self.rhino_help_button.winfo_width() + 8
-        y = self.rhino_help_button.winfo_rooty() - 5
-        popup.geometry(f"+{x}+{y}")
-
         tk.Label(
-            popup,
-            text=(
-                "Reads deposit reports saved locally by RhinoSpotter and syncs "
-                "them with the Community Deposits database. Matching reports "
-                "are updated instead of being duplicated.\n\n"
-                "Community Deposits are accessible only to authorized users "
-                "through a valid API key, configurable in Settings."
-            ),
-            bg="#f4f4f4",
-            fg="#111111",
-            justify="left",
-            anchor="w",
-            wraplength=310,
-            padx=9,
-            pady=7,
-            relief="solid",
-            bd=1,
-            font=("Segoe UI", 9),
+            popup, text=text, bg="#f4f4f4", fg="#111111", justify="left",
+            anchor="w", wraplength=310, padx=9, pady=7, relief="solid",
+            bd=1, font=("Segoe UI", 9),
         ).pack()
+        popup.update_idletasks()
+        x = min(anchor.winfo_rootx() + anchor.winfo_width() + 8,
+                popup.winfo_screenwidth() - popup.winfo_reqwidth())
+        y = min(anchor.winfo_rooty() - 5,
+                popup.winfo_screenheight() - popup.winfo_reqheight())
+        popup.geometry(f"+{max(0, x)}+{max(0, y)}")
+        setattr(self, attribute, popup)
 
-        self._rhino_help_popup = popup
-
-    def _hide_rhino_upload_help(self, _event=None):
-        popup = self._rhino_help_popup
-        self._rhino_help_popup = None
+    def _hide_information_popup(self, attribute):
+        popup = getattr(self, attribute, None)
+        setattr(self, attribute, None)
         if popup is not None:
             try:
                 popup.destroy()
@@ -353,12 +344,12 @@ class FinderV8Layout2App(BasePolishApp):
 
         self._build_result_context_menu()
 
-    def _populate_tree(self, tree, headers, rows):
+    def _populate_tree(self, tree, headers, rows, *, source_rows=None):
         """Populate results, retain row systems, and keep columns scrollable."""
 
         headers = list(headers or [])
         rows = list(rows or [])
-        super()._populate_tree(tree, headers, rows)
+        super()._populate_tree(tree, headers, rows, source_rows=source_rows)
 
         # Do not let Treeview stretch every column to the viewport. Fixed
         # minimum widths create real horizontal overflow when a result table
@@ -374,15 +365,14 @@ class FinderV8Layout2App(BasePolishApp):
             "Latitude": 115,
             "Longitude": 115,
         }
+        managed = tree in getattr(self, "_table_trees", {}).values()
+        if not managed and hasattr(self, "_autosize_tree_columns"):
+            self._autosize_tree_columns(tree, headers)
         for header in headers:
-            current_width = int(tree.column(header, "width") or 0)
-            preferred = preferred_widths.get(header, 135)
-            tree.column(
-                header,
-                width=max(current_width, preferred),
-                minwidth=70,
-                stretch=False,
-            )
+            if not managed and not hasattr(self, "_autosize_tree_columns"):
+                current_width = int(tree.column(header, "width") or 0)
+                preferred = preferred_widths.get(header, 135)
+                tree.column(header, width=max(current_width, preferred), minwidth=70, stretch=False)
             tree.heading(header, anchor="w")
         try:
             tree.xview_moveto(0)
@@ -588,7 +578,7 @@ class FinderV8Layout2App(BasePolishApp):
         columns = list(tree["columns"])
         lines = []
         for iid in iids:
-            values = [str(tree.set(iid, column) or "") for column in columns]
+            values = [str(self._tree_result_value(tree, iid, column) or "") for column in columns]
 
             # If compact display blanked the repeated System cell, copy the
             # actual system name so every copied row is self-contained.
@@ -689,6 +679,9 @@ class FinderV8Layout2App(BasePolishApp):
             return
 
         config = self._collect_config()
+        if not config.get("systems") and config.get("support_systems") and not config.get("reference_system"):
+            messagebox.showwarning(APP_TITLE, "Support Systems requires a Reference system.", parent=self)
+            return
         has_system_selector = bool(
             config.get("systems")
             or config.get("faction_name")
@@ -746,8 +739,11 @@ class FinderV8Layout2App(BasePolishApp):
             text=f"Systems ({len(rows)})",
         )
 
-        # The Systems tab is deliberately a simple result table: direct clicks
-        # sort System or Distance without adding another filter layer.
+        self._systems_sort_values = {
+            iid: row.get("_sort_values", {})
+            for iid, row in zip(self.systems_result_tree.get_children(""), rows)
+        }
+
         for header in headers:
             self.systems_result_tree.heading(
                 header,
@@ -761,6 +757,56 @@ class FinderV8Layout2App(BasePolishApp):
 
         if result.get("status") == "SYSTEM_LIST_READY":
             self.notebook.select(self.systems_result_tab)
+
+    @staticmethod
+    def _system_number(value, column):
+        if value is None:
+            return None
+        if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
+            number = Decimal(str(value))
+            return number if number.is_finite() else None
+        text = str(value).strip()
+        percent = text.endswith("%")
+        text = "".join(text.removesuffix("%").split()).replace("'", "")
+        if "," in text and "." in text:
+            decimal = "," if text.rfind(",") > text.rfind(".") else "."
+            grouping = "." if decimal == "," else ","
+            text = text.replace(grouping, "").replace(decimal, ".")
+        elif "," in text or ("." in text and column == "Population"):
+            separator = "," if "," in text else "."
+            parts = text.split(separator)
+            if column == "Population" and all(len(part) == 3 for part in parts[1:]):
+                text = "".join(parts)
+            elif len(parts) == 2:
+                text = ".".join(parts)
+        try:
+            number = Decimal(text)
+        except InvalidOperation:
+            return None
+        if not number.is_finite():
+            return None
+        return number / 100 if percent else number
+
+    def _sort_tree(self, tree, column, reverse):
+        if tree is not getattr(self, "systems_result_tree", None) or column not in (
+            "Population", "Powerplay Progress"
+        ):
+            return super()._sort_tree(tree, column, reverse)
+
+        sortable, missing = [], []
+        for iid in tree.get_children(""):
+            raw = self._systems_sort_values.get(iid, {}).get(column)
+            value = self._system_number(raw, column)
+            if value is None:
+                value = self._system_number(tree.set(iid, column), column)
+            if value is None:
+                missing.append(iid)
+            else:
+                sortable.append((value, iid))
+        sortable.sort(key=lambda pair: pair[0], reverse=reverse)
+        for index, iid in enumerate([iid for _, iid in sortable] + missing):
+            tree.move(iid, "", index)
+        tree.heading(column, command=lambda: self._sort_tree(tree, column, not reverse))
 
     def _current_export_source(self):
         if self.notebook.select() == str(self.systems_result_tab):

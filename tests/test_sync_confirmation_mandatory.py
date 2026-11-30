@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 import app_settings
 import rhinospotter_sync
 import rhinospotter_sync_service
-from edmc_plugin.EDHF_Community_Navigator import rhinospotter_client
+from edmc_plugin.EDHF_Alliance_Community_Deposits import rhinospotter_client
 from hotspots_finder_gui_v8_community import FinderV8CommunityApp
 from hotspots_finder_gui_v8_settings import FinderV8SettingsMixin
 
@@ -75,6 +75,8 @@ class SyncConfirmationMandatoryTests(unittest.TestCase):
             v8_settings = {"rhinospotter": {"ask_before_sync": False}}
             rhino_upload_running = False
             running = False
+            _community_credentials_generation = 0
+            _active_community_commander = lambda self: "Fixture Commander"
 
             def __init__(self):
                 self.rhino_upload_button = Mock()

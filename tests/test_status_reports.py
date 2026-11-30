@@ -11,8 +11,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from edmc_plugin.EDHF_Community_Navigator import status_reports as reports
-from edmc_plugin.EDHF_Community_Navigator import community_api
+from edmc_plugin.EDHF_Alliance_Community_Deposits import status_reports as reports
+from edmc_plugin.EDHF_Alliance_Community_Deposits import community_api
 
 
 class Response:
@@ -126,13 +126,13 @@ class StatusReportTests(unittest.TestCase):
                 self.assertIs(community_api.fetch_system_deposits("Sol",commander="Alpha")[0]["_can_report_state"],expected)
 
     def test_changed_commander_session_discards_success_and_error_responses(self):
-        source = Path(__file__).resolve().parents[1] / "edmc_plugin/EDHF_Community_Navigator/load.py"
+        source = Path(__file__).resolve().parents[1] / "edmc_plugin/EDHF_Alliance_Community_Deposits/load.py"
         tree = ast.parse(source.read_text(encoding="utf-8-sig"))
         function = next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="_handle_status_report_result")
         window = Mock()
         scope = dict(_status_commander_key=community_api.commander_identity,_status_report_inflight=("Alpha",1),_commander_generation=2,_current_commander="Beta",_results_window=window)
         exec(compile(ast.Module(body=[function],type_ignores=[]),"fixture","exec"),scope)
-        with patch.dict(sys.modules,{"EDHF_Community_Navigator.status_reports":reports}),patch.object(reports,"load_pending",return_value=None):
+        with patch.dict(sys.modules,{"EDHF_Alliance_Community_Deposits.status_reports":reports}),patch.object(reports,"load_pending",return_value=None):
             for event in [None,dict(id=1,deposit_id=123,state="active")]:
                 scope[function.name](("Alpha",1,event,"late",None))
             window.report_message.configure.assert_not_called()
@@ -142,7 +142,7 @@ class StatusReportTests(unittest.TestCase):
             window.report_message.configure.assert_not_called()
 
     def test_controller_persists_before_thread_start_and_blocks_double_submission(self):
-        source = Path(__file__).resolve().parents[1] / "edmc_plugin/EDHF_Community_Navigator/load.py"
+        source = Path(__file__).resolve().parents[1] / "edmc_plugin/EDHF_Alliance_Community_Deposits/load.py"
         tree = ast.parse(source.read_text(encoding="utf-8-sig"))
         function = next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="_start_status_report")
         window=Mock(); thread=Mock()
@@ -151,14 +151,14 @@ class StatusReportTests(unittest.TestCase):
         exec(compile(ast.Module(body=[function],type_ignores=[]),"fixture","exec"),scope)
         thread.return_value.start.side_effect=lambda: self.assertIsNotNone(reports.load_pending("Alpha"))
         scope["_status_report_worker"]=Mock()
-        with patch.dict(sys.modules,{"EDHF_Community_Navigator.status_reports":reports}):
+        with patch.dict(sys.modules,{"EDHF_Alliance_Community_Deposits.status_reports":reports}):
             scope[function.name]("Alpha",1,{"id":123,"_can_report_state":True},"depleted")
             scope[function.name]("Alpha",1,{"id":123,"_can_report_state":True},"active")
         thread.assert_called_once()
         self.assertEqual(reports.load_pending("Alpha")["state"],"depleted")
 
     def test_receipt_updates_only_direct_display_and_readonly_catalog_disables_retries(self):
-        source = Path(__file__).resolve().parents[1] / "edmc_plugin/EDHF_Community_Navigator/load.py"
+        source = Path(__file__).resolve().parents[1] / "edmc_plugin/EDHF_Alliance_Community_Deposits/load.py"
         tree = ast.parse(source.read_text(encoding="utf-8-sig"))
         function=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="_handle_status_report_result")
         record=dict(id=123,amount="Low",depleted_at=None,_can_report_state=True)
@@ -166,7 +166,7 @@ class StatusReportTests(unittest.TestCase):
             _current_commander="Alpha",_cached_deposits=[record],_results_window=window)
         exec(compile(ast.Module(body=[function],type_ignores=[]),"fixture","exec"),scope)
         event=dict(id=5,deposit_id=123,state="depleted",commander="Alpha",recorded_at="2026-11-12T00:00:00Z")
-        with patch.dict(sys.modules,{"EDHF_Community_Navigator.status_reports":reports}):
+        with patch.dict(sys.modules,{"EDHF_Alliance_Community_Deposits.status_reports":reports}):
             scope[function.name](("Alpha",1,event,None,None))
         self.assertEqual(record["amount"],"Low"); self.assertIsNone(record["depleted_at"])
         self.assertEqual(record["latest_direct_state_event"]["state"],"depleted")
@@ -194,7 +194,7 @@ class StatusReportTests(unittest.TestCase):
         self.assertIsNone(reports.load_pending("Alpha"))
 
     def test_empty_system_still_opens_pending_retry_after_restart(self):
-        source = Path(__file__).resolve().parents[1] / "edmc_plugin/EDHF_Community_Navigator/load.py"
+        source = Path(__file__).resolve().parents[1] / "edmc_plugin/EDHF_Alliance_Community_Deposits/load.py"
         tree=ast.parse(source.read_text(encoding="utf-8-sig"))
         function=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="_handle_scan_ok")
         show=Mock()
@@ -213,9 +213,9 @@ class StatusReportGuiTests(unittest.TestCase):
         self.root=tk.Tk(); self.root.withdraw()
         self.host_theme=types.SimpleNamespace(current={},update=Mock())
         with patch.dict(sys.modules,{"theme":types.SimpleNamespace(theme=self.host_theme)}):
-            self.view=importlib.import_module("edmc_plugin.EDHF_Community_Navigator.results_window")
+            self.view=importlib.import_module("edmc_plugin.EDHF_Alliance_Community_Deposits.results_window")
         self.old_theme=self.view.theme; self.view.theme=self.host_theme
-        self.dialog=importlib.import_module("edmc_plugin.EDHF_Community_Navigator.status_report_dialog")
+        self.dialog=importlib.import_module("edmc_plugin.EDHF_Alliance_Community_Deposits.status_report_dialog")
     def tearDown(self):
         self.view.theme=self.old_theme
         self.root.destroy()
@@ -251,6 +251,77 @@ class StatusReportGuiTests(unittest.TestCase):
             self.assertEqual(window.records[0]["latest_direct_state_event"]["commander"],"Alpha")
             window.window.destroy()
 
+    def test_long_system_and_deposit_names_keep_popup_actions_reachable(self):
+        from edmc_plugin.EDHF_Alliance_Community_Deposits.deposit_tracker import DepositTrackerOverlay
+        from edmc_plugin.EDHF_Alliance_Community_Deposits.message_label import MessageLabel
+        from tkinter import ttk
+
+        original_scale = self.root.tk.call("tk", "scaling")
+        try:
+            for dark, scaling, name in ((False, 1.0, "Long deposit name " * 18),
+                                        (True, 2.0, "LongDepositName" * 24)):
+                self.root.tk.call("tk", "scaling", scaling)
+                self.host_theme.current = self.palette(dark)
+                window = self.view.DepositsWindow(
+                    self.root, system=name, records=[dict(id=42, material=name, body_name=name)],
+                    on_track=Mock(),
+                )
+                width, height = window.window.minsize()
+                window.window.geometry(f"{width}x{height}")
+                self.root.update()
+                self.assertIn(name, window.title_label.cget("text"))
+                self.assertGreater(window.title_label.winfo_reqheight(), 20)
+                self.assertGreater(window.report_button.winfo_height(), 1)
+                self.assertLessEqual(window._buttons.winfo_y() + window._buttons.winfo_height(),
+                                     window._buttons.master.winfo_height())
+                window.window.destroy()
+
+                overlay = DepositTrackerOverlay(self.root, initial_x=16)
+                overlay._create_window(name, name)
+                self.root.update()
+                for item in (overlay._body_item, overlay._material_item, overlay._distance_item):
+                    x1, y1, x2, y2 = overlay.canvas.bbox(item)
+                    self.assertTrue(0 <= x1 < x2 <= overlay.canvas.winfo_width())
+                    self.assertTrue(0 <= y1 < y2 <= overlay.canvas.winfo_height())
+                overlay._set_navigation_text("•", "Approach " + name, compact=True)
+                self.root.update()
+                self.assertLessEqual(overlay.canvas.bbox(overlay._distance_item)[3],
+                                     overlay.canvas.winfo_height())
+                overlay.stop()
+
+                failures = []
+                def inspect():
+                    dialog = next(child for child in self.root.winfo_children()
+                                  if isinstance(child, self.tk.Toplevel))
+                    try:
+                        def children(widget):
+                            for child in widget.winfo_children():
+                                yield child
+                                yield from children(child)
+                        widgets = list(children(dialog))
+                        label = next(w for w in widgets if isinstance(w, MessageLabel))
+                        self.assertIn(name, label.cget("text"))
+                        self.assertGreater(label.winfo_reqheight(), 30)
+                        cancel = next(w for w in widgets
+                                      if isinstance(w, ttk.Button) and w.cget("text") == "Cancel")
+                        self.assertLessEqual(cancel.winfo_rooty() + cancel.winfo_height(),
+                                             dialog.winfo_rooty() + dialog.winfo_height())
+                        cancel.invoke()
+                    except Exception as exc:
+                        failures.append(exc)
+                        dialog.destroy()
+
+                self.root.after(75, inspect)
+                with patch.object(self.tk.Toplevel, "winfo_screenheight", return_value=380):
+                    self.assertFalse(self.dialog.show_status_confirmation(
+                        self.root, dict(id=42, material=name, body_name=name), "active",
+                        palette=self.view.theme_colours(),
+                    ))
+                if failures:
+                    raise failures[0]
+        finally:
+            self.root.tk.call("tk", "scaling", original_scale)
+
     def test_status_feedback_wraps_on_resize_without_clipping_controls(self):
         window = self.make_window()
         window.window.geometry("650x500")
@@ -273,22 +344,27 @@ class StatusReportGuiTests(unittest.TestCase):
         self.assertEqual(window.report_message.winfo_manager(), "")
         window.window.destroy()
 
-    def test_scrollbars_hide_when_content_fits_and_return_before_buttons(self):
+    def test_scrollbars_hide_when_content_fits_and_return_above_buttons(self):
         from tkinter import ttk
+        self.root.tk.call("tk", "scaling", 1.333)
         for dark in (False, True):
             self.host_theme.current = self.palette(dark)
-            window = self.make_window()
-            outer = window.canvas.master.master
-            horizontal = next(child for child in outer.winfo_children() if isinstance(child, ttk.Scrollbar))
-            vertical = next(child for child in window.canvas.master.winfo_children() if isinstance(child, ttk.Scrollbar))
-            for bar, options in ((horizontal, dict(fill=self.tk.X, before=window._buttons)),
-                                 (vertical, dict(side=self.tk.RIGHT, fill=self.tk.Y))):
-                window._set_scrollbar(bar, "0", "1", **options)
-                self.assertEqual(bar.winfo_manager(), "")
-                window._set_scrollbar(bar, "0", "0.5", **options)
-                self.assertEqual(bar.winfo_manager(), "pack")
-            order = outer.pack_slaves()
-            self.assertLess(order.index(horizontal), order.index(window._buttons))
+            window = self.view.DepositsWindow(
+                self.root, system="Sol", on_track=Mock(),
+                records=[dict(id=i, body=f"Sol {i}", material="Synthetic long material name " * 2)
+                         for i in range(1, 14)],
+            )
+            bars = {str(child.cget("orient")): child for child in window.canvas.master.winfo_children()
+                    if isinstance(child, ttk.Scrollbar)}
+            table_width = window.canvas.bbox("all")[2]
+            window.window.geometry(f"{table_width + 55}x500")
+            self.root.update()
+            self.assertTrue(all(not bar.winfo_ismapped() for bar in bars.values()))
+            window.window.geometry("650x220")
+            self.root.update()
+            self.assertTrue(all(bar.winfo_ismapped() for bar in bars.values()))
+            self.assertLessEqual(bars["horizontal"].winfo_rooty() + bars["horizontal"].winfo_height(),
+                                 window._buttons.winfo_rooty())
             window.window.destroy()
 
     def test_readonly_missing_selection_id_credentials_and_busy_disable_command(self):

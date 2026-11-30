@@ -3,13 +3,11 @@
 """Settings mixin for the active v8 desktop interface."""
 
 import os
-import threading
 import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, ttk
 
 import app_settings
-import community_deposits
 import rhinospotter_sync_service
 import ui_scale_runtime
 from finder_distance import normalize_saved_distance, validate_max_distance
@@ -107,9 +105,14 @@ class FinderV8SettingsMixin:
             variable.set(bool(values.get("materials", {}).get(key, False)))
         for key, variable in self.planet_type_vars.items():
             variable.set(bool(values.get("planet_types", {}).get(key, False)))
+        volcanism = values.get("volcanism") or {}
+        for name, variable in self.volcanism_vars.items():
+            variable.set(bool(volcanism.get(name, False)))
         for key, variable in self.power_state_vars.items():
             variable.set(bool(values.get("power_states", {}).get(key, False)))
 
+        if hasattr(self, "support_systems_var"):
+            self.support_systems_var.set(bool(values.get("support_systems", False)))
         self.faction_var.set(str(values.get("faction_name", "") or ""))
         self.power_var.set(str(values.get("power_name", "") or ""))
         self.reference_system_var.set(
@@ -139,6 +142,8 @@ class FinderV8SettingsMixin:
             "community_deposits_enabled": bool(
                 self.community_deposits_enabled.get()
             ),
+            "volcanism": {name: bool(var.get()) for name, var in self.volcanism_vars.items()},
+            "support_systems": bool(self.support_systems_var.get()) if hasattr(self, "support_systems_var") else False,
             "faction_name": str(self.faction_var.get() or "").strip(),
             "power_name": str(self.power_var.get() or "").strip(),
             "power_states": {
@@ -213,11 +218,12 @@ class FinderV8SettingsMixin:
             logical_width = ui_scale_runtime.logical_px(window.winfo_width())
             if logical_width <= 1:
                 logical_width = 600
-            compact_layout = logical_height < 660
+            credits_height = getattr(window, "_edhf_credits_height", 0)
+            compact_layout = logical_height < max(660, 604 + credits_height)
             if compact_layout:
-                startup_panel.place_configure(x=18, y=0, width=564, height=175)
-                rhino_panel.place_configure(x=18, y=179, width=564, height=202)
-                application_panel.place_configure(x=18, y=385, width=564, height=122)
+                startup_panel.place_configure(x=18, y=6, width=564, height=135)
+                rhino_panel.place_configure(x=18, y=147, width=564, height=165)
+                application_panel.place_configure(x=18, y=318, width=564, height=90)
                 source_label.place_configure(y=28)
                 path_entry.place_configure(y=25)
                 browse_button.place_configure(y=25)
@@ -225,13 +231,17 @@ class FinderV8SettingsMixin:
                 status_label.place_configure(y=55, height=20)
                 commander_label.place_configure(y=78)
                 api_commander_entry.place_configure(y=75)
+                access_label.place_configure(y=78)
                 api_key_label.place_configure(y=112)
                 api_key_entry.place_configure(y=109)
-                rhino_help_label.place_configure(y=146, height=38)
+                rhino_help_label.place_configure(y=130, height=34)
+                startup_help.place_configure(y=109, height=25)
+                startup_rows_y = (30, 58, 86)
+                credits_y = 416
             else:
                 startup_panel.place_configure(x=18, y=18, width=564, height=185)
-                rhino_panel.place_configure(x=18, y=209, width=564, height=270)
-                application_panel.place_configure(x=18, y=484, width=564, height=124)
+                rhino_panel.place_configure(x=18, y=209, width=564, height=226)
+                application_panel.place_configure(x=18, y=441, width=564, height=102)
                 source_label.place_configure(y=42)
                 path_entry.place_configure(y=38)
                 browse_button.place_configure(y=38)
@@ -239,11 +249,22 @@ class FinderV8SettingsMixin:
                 status_label.place_configure(y=77)
                 commander_label.place_configure(y=109)
                 api_commander_entry.place_configure(y=105)
+                access_label.place_configure(y=109)
                 api_key_label.place_configure(y=143)
                 api_key_entry.place_configure(y=139)
                 rhino_help_label.place_configure(y=177, height=45)
+                startup_help.place_configure(y=137, height=38)
+                startup_rows_y = (37, 65, 93)
+                credits_y = 553
+
+            for row, y in zip(startup_default_rows, startup_rows_y):
+                row.place_configure(y=y)
 
             action_y = logical_height - (29 if compact_layout else 43)
+            credits = getattr(window, "_edhf_credits", None)
+            if credits is not None:
+                credits.place_configure(x=18, y=credits_y, width=564,
+                                        height=max(1, action_y - credits_y - 8))
             if logical_width < 420:
                 reset_x, reset_width = 8, 110
                 cancel_x, cancel_width = logical_width - 158, 70
@@ -332,14 +353,10 @@ class FinderV8SettingsMixin:
             return widget
 
         startup_panel = panel(18, 185, "STARTUP DEFAULTS")
-        check(startup_panel, "Hotspots enabled", hotspot_var, 12, 37)
-        check(startup_panel, "Planets enabled", planets_var, 12, 64)
-        check(
-            startup_panel,
-            "Community Deposits enabled",
-            community_var,
-            12,
-            91,
+        startup_default_rows = (
+            check(startup_panel, "Hotspots enabled", hotspot_var, 12, 37),
+            check(startup_panel, "Planets enabled", planets_var, 12, 65),
+            check(startup_panel, "Community Deposits enabled", community_var, 12, 93),
         )
         check(
             startup_panel,
@@ -368,7 +385,7 @@ class FinderV8SettingsMixin:
         tk.Label(startup_panel, text="max 100 Ly", bg=COLORS["panel"], fg=COLORS["muted"],
                  font=("Segoe UI", 9)).place(x=447, y=73)
 
-        tk.Label(
+        startup_help = tk.Label(
             startup_panel,
             text=(
                 "When Remember last filters is enabled, the latest Hotspots, "
@@ -381,7 +398,8 @@ class FinderV8SettingsMixin:
             anchor="w",
             wraplength=525,
             font=("Segoe UI", 8),
-        ).place(x=12, y=137, width=530, height=38)
+        )
+        startup_help.place(x=12, y=137, width=530, height=38)
 
         rhino_panel = panel(209, 270, "COMMUNITY DEPOSITS")
 
@@ -442,10 +460,50 @@ class FinderV8SettingsMixin:
         commander_label = tk.Label(rhino_panel, text="Commander", bg=COLORS["panel"], fg=COLORS["muted"],
                                    font=("Segoe UI", 9))
         commander_label.place(x=12, y=109)
-        api_commander_entry = tk.Entry(rhino_panel, textvariable=api_commander_var, bg="#3b3b3b",
-                 fg=COLORS["text"], insertbackground=COLORS["text"], relief="flat",
-                 font=("Segoe UI", 9))
+        api_commander_entry = ttk.Combobox(
+            rhino_panel, textvariable=api_commander_var,
+            values=community_api.get("commanders", []), state="normal",
+            font=("Segoe UI", 9),
+        )
         api_commander_entry.place(x=92, y=105, width=180, height=25)
+        shown_access = tk.StringVar(window, value=self.community_access_var.get())
+        access_label = tk.Label(
+            rhino_panel, textvariable=shown_access,
+            bg=COLORS["panel"], fg=COLORS["muted"], anchor="w", font=("Segoe UI", 9),
+        )
+        access_label.place(x=284, y=109, width=255)
+        def update_access(*_args):
+            selected = app_settings.commander_identity(self._active_community_commander())
+            entered = app_settings.commander_identity(api_commander_var.get())
+            shown_access.set(self.community_access_var.get() if selected == entered else "Save to select")
+
+        def commander_edited(*_args):
+            api_key_var.set("")
+            update_access()
+
+        api_commander_var.trace_add("write", commander_edited)
+        access_trace = self.community_access_var.trace_add("write", update_access)
+        window.bind("<Destroy>", lambda event: self.community_access_var.trace_remove("write", access_trace)
+                    if event.widget is window else None, add="+")
+
+        def select_commander(_event):
+            previous = self.v8_settings.get("community_api", {})
+            profiles = app_settings.community_profiles(previous, commander=api_commander_var.get())
+            if profiles != previous:
+                saved = app_settings.load_settings()
+                saved["community_api"] = profiles
+                try:
+                    app_settings.save_settings(saved)
+                except OSError as exc:
+                    api_commander_var.set(previous.get("commander", ""))
+                    messagebox.showerror(APP_TITLE, str(exc), parent=window)
+                    return
+                self.v8_settings["community_api"] = profiles
+            api_commander_entry.configure(values=profiles["commanders"])
+            self._community_credentials_changed(profiles["commander"])
+            update_access()
+
+        api_commander_entry.bind("<<ComboboxSelected>>", select_commander)
         api_key_label = tk.Label(rhino_panel, text="API Key", bg=COLORS["panel"], fg=COLORS["muted"],
                                  font=("Segoe UI", 9))
         api_key_label.place(x=12, y=143)
@@ -457,9 +515,9 @@ class FinderV8SettingsMixin:
         rhino_help_label = tk.Label(
             rhino_panel,
             text=(
-                "One key with can_read=1 and can_write=1 is stored in shared "
-                "Windows Credential Manager; blank keeps the saved key. "
-                "Auto prefers RhinoSpotter 5.1+ rs_api, with SQLite/JSON fallbacks."
+                "Choose a Commander to switch now, or type a name and Save. "
+                "A blank API key keeps that Commander’s saved key. "
+                "RhinoSpotter Auto supports rs_api, SQLite and JSON."
             ),
             bg=COLORS["panel"],
             fg=COLORS["muted"],
@@ -571,9 +629,9 @@ class FinderV8SettingsMixin:
                 app_settings.resolve_rhinospotter_data_path(self.v8_settings)
             )
             rhino_path_var.set(current_path)
-            api_commander_var.set(str(
-                self.v8_settings.get("community_api", {}).get("commander", "") or ""
-            ))
+            profiles = self.v8_settings.get("community_api", {})
+            api_commander_entry.configure(values=profiles.get("commanders", []))
+            api_commander_var.set(profiles.get("commander", ""))
             api_key_var.set("")
             refresh_rhino_status()
 
@@ -624,40 +682,42 @@ class FinderV8SettingsMixin:
                 stored_rhino_path = entered_rhino_path
 
             previous_max_distance = normalize_saved_distance(self.v8_settings.get("startup", {}).get("max_distance_ly", 50))
-            self.v8_settings["startup"] = {
+            settings = self.v8_settings.copy()
+            settings["startup"] = {
                 "hotspots_enabled": bool(hotspot_var.get()),
                 "planets_enabled": bool(planets_var.get()),
                 "community_deposits_enabled": bool(community_var.get()),
                 "max_distance_ly": max_distance,
                 "remember_last_filters": bool(remember_var.get()),
             }
-            self.v8_settings["rhinospotter"] = {
-                "data_path": stored_rhino_path,
-            }
-            commander = str(api_commander_var.get() or "").strip()
-            self.v8_settings["community_api"] = {"commander": commander}
+            settings["rhinospotter"] = {"data_path": stored_rhino_path}
+            previous = self.v8_settings.get("community_api", {})
+            profiles = app_settings.community_profiles(previous, commander=api_commander_var.get())
+            commander = profiles["commander"]
+            settings["community_api"] = profiles
             if remember_var.get():
-                self.v8_settings["last_filters"] = self._capture_current_filters()
+                settings["last_filters"] = self._capture_current_filters()
 
             try:
-                from edmc_plugin.EDHF_Community_Navigator.api_credentials import store_api_key
+                from edmc_plugin.EDHF_Alliance_Community_Deposits.api_credentials import store_api_key
 
                 credentials_changed = bool(api_key_var.get())
                 if credentials_changed:
                     store_api_key(commander, api_key_var.get())
-                app_settings.save_settings(self.v8_settings)
+                app_settings.save_settings(settings)
             except (OSError, ValueError) as exc:
                 messagebox.showerror(APP_TITLE, str(exc), parent=window)
                 return
             api_key_var.set("")
 
+            self.v8_settings = settings
             self._refresh_runtime_settings()
             if max_distance != previous_max_distance:
                 self.max_distance_var.set(self._format_distance(max_distance))
             self.status_var.set("Settings saved")
             close_dialog()
-            if credentials_changed and hasattr(self, "_community_credentials_changed"):
-                self._community_credentials_changed(commander)
+            if credentials_changed or commander != previous.get("commander", ""):
+                self._community_credentials_changed(commander, refresh_catalog=credentials_changed)
 
         tk.Button(
             window,
@@ -707,47 +767,3 @@ class FinderV8SettingsMixin:
             window.deiconify()
             window.lift()
             window.focus_force()
-
-    def start_rhino_upload(self):
-        return super().start_rhino_upload()
-
-    def _rhino_sync_preview(self):
-        data_path = app_settings.resolve_rhinospotter_data_path(
-            self.v8_settings
-        )
-        return rhinospotter_sync_service.preview_sync(data_path=data_path)
-
-    def _rhino_upload_worker(self, systems, refresh_after_upload, expected_snapshot):
-        try:
-            data_path = app_settings.resolve_rhinospotter_data_path(
-                self.v8_settings
-            )
-            summary = rhinospotter_sync_service.confirm_sync(
-                data_path=data_path, expected_snapshot=expected_snapshot
-            )
-            if summary.get("stale"):
-                self.after(
-                    0, self._rhino_preview_ready, summary["plan"],
-                    systems, refresh_after_upload,
-                )
-                return
-
-            community_headers = []
-            community_rows = []
-            if refresh_after_upload:
-                community_headers, community_rows = (
-                    community_deposits.fetch_deposits_for_systems(
-                        systems,
-                        commander=self.v8_settings.get("community_api", {}).get("commander"),
-                    )
-                )
-
-            self.after(
-                0,
-                self._rhino_upload_complete,
-                summary,
-                community_headers,
-                community_rows,
-            )
-        except Exception as exc:
-            self.after(0, self._rhino_upload_failed, str(exc))

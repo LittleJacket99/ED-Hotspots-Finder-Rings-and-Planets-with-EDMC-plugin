@@ -8,7 +8,7 @@ for source in release_manifest['finder_sources']:
     if not (release_root / source).is_file():
         raise FileNotFoundError(source)
 for source in release_manifest['finder_shared_sources']:
-    if not (release_root / 'edmc_plugin' / 'EDHF_Community_Navigator' / source).is_file():
+    if not (release_root / 'edmc_plugin' / release_manifest['plugin_package'] / source).is_file():
         raise FileNotFoundError(source)
 
 a = Analysis(
@@ -22,7 +22,7 @@ a = Analysis(
     ],
     hiddenimports=[Path(source).stem for source in release_manifest['finder_sources']
                    if source != 'hotspots_finder_gui_v8_final.py'] + [
-        'edmc_plugin.EDHF_Community_Navigator.' + Path(source).stem
+        f"edmc_plugin.{release_manifest['plugin_package']}.{Path(source).stem}"
         for source in release_manifest['finder_shared_sources']
     ],
     hookspath=[],
