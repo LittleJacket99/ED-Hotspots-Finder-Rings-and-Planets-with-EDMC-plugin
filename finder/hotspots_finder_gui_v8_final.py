@@ -787,7 +787,7 @@ class FinderV8FinalApp(_BaseFinalApp):
     @staticmethod
     def _app_icon_path():
         base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1] / "assets"))
-        return base / "app.ico"
+        return base / "EDHF_logo.ico"
 
     def _apply_app_icon(self, window):
         icon_path = self._app_icon_path()

@@ -24,5 +24,5 @@
     "section_order.py", "shared_state.py", "status_report_dialog.py", "status_reports.py",
     "sync_plan.py", "sync_preview_dialog.py", "sync_state_lock.py", "update_checker.py"
   ],
-  "resources": ["assets/app.ico", "assets/ED_Hotspots_Finder.png", "assets/Mahon_logo.png"]
+  "resources": ["assets/EDHF_logo.ico", "assets/ED_Hotspots_Finder.png", "assets/Mahon_logo.png"]
 }

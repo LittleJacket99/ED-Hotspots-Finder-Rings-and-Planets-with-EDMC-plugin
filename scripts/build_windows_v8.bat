@@ -28,7 +28,7 @@ if errorlevel 1 (
 python -c "import json; from pathlib import Path; import hotspots_finder_gui_v8_final as app, finder_engine, local_scan, system_filter_search, community_deposits, results_export, rhinospotter_sync_service, requests, PIL; manifest=json.loads(Path('release_manifest.json').read_text(encoding='utf-8')); assert app.PUBLIC_APP_VERSION == 'v'+manifest['version'] == '%VERSION%', 'Release version mismatch'; print('Release imports OK')"
 if errorlevel 1 goto :fail
 
-for %%F in ("assets\app.ico" "assets\ED_Hotspots_Finder.png" "assets\Mahon_logo.png" "scripts\version_info_v8.txt" "scripts\HotspotsFinder-v8.spec" "release_manifest.json") do (
+for %%F in ("assets\EDHF_logo.ico" "assets\ED_Hotspots_Finder.png" "assets\Mahon_logo.png" "scripts\version_info_v8.txt" "scripts\HotspotsFinder-v8.spec" "release_manifest.json") do (
     if not exist "%%~F" (
         echo ERROR: Required build file is missing: %%~F
         goto :fail

@@ -53,6 +53,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=[str(release_root / 'assets' / 'app.ico')],
+    icon=[str(release_root / 'assets' / 'EDHF_logo.ico')],
     version=str(Path(SPECPATH) / 'version_info_v8.txt'),
 )
