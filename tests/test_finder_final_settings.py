@@ -122,6 +122,56 @@ class FinderGuiSettingsTests(unittest.TestCase):
         app.update()
         return app
 
+    def test_settings_theme_changes_in_place_and_matches_restart(self):
+        def colors(window):
+            result = []
+            for widget in (window, *descendants(window)):
+                options = ("bg", "fg", "activebackground", "activeforeground",
+                           "insertbackground", "highlightbackground", "highlightcolor")
+                result.append(tuple((key, widget.cget(key)) for key in options
+                                    if key in widget.keys()))
+            return result
+
+        expected = {}
+        for theme in ("green_warm", "deep_black"):
+            app = self.create_app(theme=theme)
+            app._open_settings_dialog()
+            app.update()
+            expected[theme] = colors(app._settings_window)
+            if theme == "green_warm":
+                self.destroy_app(app)
+
+        window = app._settings_window
+        combo = next(w for w in descendants(window)
+                     if isinstance(w, ttk.Combobox) and "Green Warm" in w["values"])
+        for theme in ("green_warm", "deep_black", "green_warm"):
+            with self.subTest(theme=theme):
+                combo.set(final_gui.THEME_NAMES[theme])
+                combo.event_generate("<<ComboboxSelected>>")
+                app.update()
+                self.assertIs(app._settings_window, window)
+                self.assertEqual(app._selected_theme_name(), theme)
+                self.assertEqual(colors(window), expected[theme])
+                palette = final_gui.visual_theme.THEMES[theme]
+                self.assertEqual(ttk.Style(app).lookup("TCombobox", "fieldbackground"),
+                                 palette["field"])
+
+        next(w for w in window.winfo_children()
+             if isinstance(w, tk.Button) and w["text"] == "Save").invoke()
+        app.update()
+        app._open_settings_dialog()
+        app.update()
+        self.assertIs(app._settings_window, window)
+        self.assertEqual(combo.get(), "Green Warm")
+        self.assertEqual(colors(window), expected["green_warm"])
+        self.destroy_app(app)
+
+        restarted = self.create_app(keep_saved=True)
+        restarted._open_settings_dialog()
+        restarted.update()
+        self.assertEqual(restarted._selected_theme_name(), "green_warm")
+        self.assertEqual(colors(restarted._settings_window), expected["green_warm"])
+
     def test_result_names_are_short_only_in_display_cells(self):
         from tkinter import font as tkfont
         from unittest.mock import patch

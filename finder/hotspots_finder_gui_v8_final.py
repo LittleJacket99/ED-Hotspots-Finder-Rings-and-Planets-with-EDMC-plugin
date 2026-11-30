@@ -889,7 +889,32 @@ class FinderV8FinalApp(_BaseFinalApp):
                     pass
             return
 
+    def _recolor_settings(self, previous_theme, theme):
+        window = getattr(self, "_settings_window", None)
+        if window is None or not window.winfo_exists():
+            return
+
+        # Classic Tk containers and label foregrounds keep their explicit
+        # colors. Refresh these before the existing widget styling pass.
+        backgrounds = {previous_theme[key]: theme[key]
+                       for key in ("bg", "panel", "line", "line2")}
+        window.configure(bg=theme["bg"])
+
+        def recolor(parent):
+            for widget in parent.winfo_children():
+                if isinstance(widget, tk.Frame):
+                    background = str(widget.cget("bg"))
+                    if background in backgrounds:
+                        widget.configure(bg=backgrounds[background])
+                elif isinstance(widget, tk.Label):
+                    if str(widget.cget("fg")) == previous_theme["muted"]:
+                        widget.configure(fg=theme["muted"])
+                recolor(widget)
+
+        recolor(window)
+
     def _apply_theme_choice(self, theme_name):
+        previous_theme = visual_theme.THEME
         theme_name, theme = self._set_theme_globals(theme_name)
         self.v8_settings.setdefault("application", {})["theme"] = theme_name
 
@@ -897,6 +922,7 @@ class FinderV8FinalApp(_BaseFinalApp):
         self._ensure_checkbox_images()
 
         self._configure_styles()
+        self._recolor_settings(previous_theme, theme)
         self._apply_visual_theme()
         self._style_export_controls(theme)
 

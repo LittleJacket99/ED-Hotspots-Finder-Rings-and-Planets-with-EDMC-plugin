@@ -35,7 +35,7 @@ class VisualPolishTests(unittest.TestCase):
                     block = row.master
                     labels = row.winfo_children()
                     self.assertEqual([w.cget("text") for w in labels[:-1]],
-                                     ["Rings & Planets", "â€¢", fixture.final_gui.PUBLIC_APP_VERSION, "â€¢"])
+                                     ["Rings & Planets", "\u2022", fixture.final_gui.PUBLIC_APP_VERSION, "\u2022"])
                     # Check the image's full size, not just a compressed widget
                     # fitting inside its parent (which hid the original clipping).
                     self.assertEqual(logo.winfo_height(), photo.height())
