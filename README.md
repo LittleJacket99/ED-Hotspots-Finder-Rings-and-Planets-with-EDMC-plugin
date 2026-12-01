@@ -84,7 +84,7 @@ Available in EDMarketConnector as **Alliance Community Deposits**, the plugin br
 - **Start Tracking** — navigate to a selected deposit using a compact, always-on-top navigation HUD with relative direction and distance.
 - **Open Finder** — launch the desktop application directly from EDMC.
 
-<table>
+<table align="center">
   <tr>
     <td align="center"><img src="docs/images/edmc-plugin-panel.png" width="400" alt="EDMC companion panel"><br><em>Companion panel</em></td>
     <td align="center"><img src="docs/images/edmc-plugin-tracker.png" width="200" alt="Navigation tracker"><br><em>Navigation HUD</em></td>
