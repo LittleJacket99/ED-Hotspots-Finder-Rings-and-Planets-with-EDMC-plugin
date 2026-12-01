@@ -96,10 +96,10 @@ Available in EDMarketConnector as **Alliance Community Deposits**, the plugin br
 </p>
 <p align="center"><em>System Deposits.</em></p>
 
-<table>
+<table align="center">
   <tr>
-    <td align="center"><img src="docs/images/edmc-plugin-sync-preview.png" width="480" alt="Sync Preview"><br><em>Sync Preview</em></td>
-    <td align="center"><img src="docs/images/edmc-plugin-status.png" width="480" alt="Status Report"><br><em>Status Report</em></td>
+    <td align="center"><img src="docs/images/edmc-plugin-sync-preview.png" width="300" alt="Sync Preview"><br><em>Sync Preview</em></td>
+    <td align="center"><img src="docs/images/edmc-plugin-status.png" width="450" alt="Status Report"><br><em>Status Report</em></td>
   </tr>
 </table>
 
