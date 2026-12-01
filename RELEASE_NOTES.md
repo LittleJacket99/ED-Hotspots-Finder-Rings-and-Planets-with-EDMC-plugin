@@ -1,6 +1,6 @@
 # ED Hotspots Finder + EDMC — v1.0.6
 
-v1.0.6 is the current stable release. Download the packages from the [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6). See the [complete v1.0.6 notes](docs/RELEASE_v1.0.6.md) for the application revision, verification record and [final checksums](docs/RELEASE_v1.0.6.md#final-artifacts).
+The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) remains temporarily withdrawn. The corrected Setup and consolidated replacement artifacts are approved locally and await republication. v1.0.5 is the latest available stable release. See the [complete v1.0.6 notes](docs/RELEASE_v1.0.6.md) for the application and installer revisions, verification record and [artifact checksums](docs/RELEASE_v1.0.6.md#final-artifacts).
 
 ## Finder
 
@@ -19,7 +19,7 @@ v1.0.6 is the current stable release. Download the packages from the [v1.0.6 Git
 ## EDMC companion and installation
 
 - Renamed the package to **EDHF_Alliance_Community_Deposits**, retaining **Alliance Community Deposits** in EDMC's main panel and preserving persistent identifiers and user data.
-- Added a per-user Windows setup as an alternative to the manual ZIP. Both deploy the same 22-file payload; legacy code backups remain outside Plugins to avoid duplicate loading.
+- Added a per-user Windows setup as an alternative to the manual ZIP. Both deploy the same 22-file payload. Setup automatically replaces recognised previous companion versions without manual folder operations, uses a temporary backup outside Plugins for rollback and deletes its workspace after successful activation. If rollback fails, recovery files remain. Manual ZIP backups stay under user control and are not deleted by Setup.
 - The lightweight System Deposits table has abbreviated bodies, natural Body → Location → Material → Rigs ordering, fixed headers and aligned scrolling. The intermediate manual filters/sort controls were removed.
 - Status changes resize the Status column without requiring the window to be reopened. Actions remain bound to the original selected record.
 - The 300 × 122 tracker grows for long names and separates material from Location. Long-name dialogs and Status Report Pending retry remain supported.

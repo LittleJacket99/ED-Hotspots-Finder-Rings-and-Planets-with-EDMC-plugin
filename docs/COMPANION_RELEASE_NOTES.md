@@ -4,10 +4,11 @@ In v1.0.6 the main EDMarketConnector panel is **Alliance Community Deposits**. S
 
 ## v1.0.6
 
-v1.0.6 is the current stable release. The [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) contains the companion ZIP and Windows setup as alternative installation methods.
+The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) remains temporarily withdrawn. The corrected Setup and consolidated artifacts are approved locally and await republication. The ZIP and Windows setup remain alternative installation methods.
 
 - Renamed the package from EDHF_Community_Navigator to EDHF_Alliance_Community_Deposits while preserving credential targets, EDMC preferences, shared fingerprints/cache, mutex and Status Report Pending UUIDs.
-- Added a per-user Windows setup alongside the manual ZIP. Both contain the same 20 modules plus README and LICENSE. The portable Finder is a separate application. Follow the [migration guide](EDMC_COMPANION.md#upgrade-from-v105) to keep one active companion and retain code backups outside Plugins.
+- Added a per-user Windows setup alongside the manual ZIP. Both contain the same 20 modules plus README and LICENSE. The portable Finder is a separate application. Follow the [migration guide](EDMC_COMPANION.md#upgrade-from-v105) to keep one active companion. ZIP upgrades retain user-managed backups outside Plugins; Setup removes its own temporary backup/workspace after successful activation and preserves recovery files if rollback fails. Existing backups are never cleaned by Setup.
+- Setup automatically replaces recognised previous v1.0.5/v1.0.6 companion folders, without manual renaming, moving or deletion. Close EDMC and confirm the destination; manual folder replacement is needed only for the ZIP alternative.
 - Setup detects the TOML plugin directory first, falls back to the legacy registry only when TOML is absent, and allows destination confirmation/editing. Uncertain silent destinations require an explicit validated path. Duplicate-copy and reparse-point checks are retained.
 - Simplified System Deposits uses natural Body → Location → Material → Rigs ordering, abbreviated bodies, fixed headings and aligned vertical/horizontal scrolling. Intermediate manual filters and sorting controls are absent.
 - Status Report updates resize the Status column; Start Tracking and Status Report continue using the original selected deposit. Long names fit the confirmation dialogs.
@@ -15,7 +16,7 @@ v1.0.6 is the current stable release. The [GitHub Release](https://github.com/Li
 - Sync Pending includes concise available rejection reasons with generic fallback. Direct Status Report retry keeps its existing Pending UUID workflow; no automatic resend queue is introduced.
 - Existing Finder/EDMC persistent state and API contracts remain compatible. Shared service rules now include 150-metre matching, Rigs consensus, protected canonical corrections, reassociation and retirement; see [Community Deposits](COMMUNITY_DEPOSITS.md).
 
-The companion ZIP and setup were not rebuilt for the later Finder-only changes. See the [final v1.0.6 hashes and verification record](RELEASE_v1.0.6.md#final-artifacts). Historical notes follow unchanged.
+The companion ZIP is unchanged. The exact Setup candidate that passed six native isolated scenarios and 18 packaging tests has been promoted without recompilation. Its new checksum is in the [artifact record](RELEASE_v1.0.6.md#final-artifacts); the superseded Setup checksum is retained separately for provenance. Historical notes follow unchanged.
 
 ## v1.0.2 — First public EDMC Plugin release
 

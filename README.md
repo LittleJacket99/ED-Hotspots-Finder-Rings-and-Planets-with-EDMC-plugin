@@ -6,14 +6,14 @@
 
 
 <p align="center">
-  <a href="https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6">v1.0.6 stable</a>
+  <a href="docs/RELEASE_v1.0.6.md">v1.0.6 (temporarily withdrawn)</a>
   ·
   <a href="docs/RELEASE_v1.0.6.md">v1.0.6 release notes</a>
   ·
   <a href="RELEASE_NOTES.md">Changelog</a>
 </p>
 
-**v1.0.6** is the current stable release. See the [release notes](docs/RELEASE_v1.0.6.md) for the three Windows packages, verified checksums and the upgrade from v1.0.5. [Previous releases and their published checksums](RELEASE_NOTES.md) remain available.
+The **v1.0.6 Release remains temporarily withdrawn**. The corrected Setup and consolidated replacement artifacts are approved locally and await republication. **v1.0.5** is the latest available stable release. The v1.0.6 links below will become available again after republication; its existing tag is unchanged. See the [release notes](docs/RELEASE_v1.0.6.md) for package status, the new Setup checksum and the upgrade from v1.0.5. [Previous releases and their published checksums](RELEASE_NOTES.md) remain available.
 
 This project includes two connected tools for **Elite Dangerous**:
 
@@ -189,7 +189,7 @@ Use the [Finder installation guide](docs/FINDER_INSTALLATION.md) for the portabl
 
 Follow the [EDMC migration guide](docs/EDMC_COMPANION.md#upgrade-from-v105) before installing v1.0.6 from either companion package. Install the Finder EXE separately and update the configured Open Finder path if needed.
 
-Both tools use the same [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6). See the [package list and SHA256](docs/RELEASE_v1.0.6.md#final-artifacts) and choose the downloads you need:
+Both tools use the same [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6), currently withdrawn. The links below are retained for republication; see the [package status and previous checksums](docs/RELEASE_v1.0.6.md#final-artifacts) before downloading:
 
 | Download | Purpose |
 | --- | --- |
@@ -211,7 +211,9 @@ Python is not required for the public Windows build.
 
 **Hotspots Finder EDMC Plugin**
 
-Use the Windows setup or follow the ZIP steps below. The setup installs the EDMC companion only. [Installation and rollback guide](docs/EDMC_COMPANION.md#install-with-the-windows-setup)
+Use the Windows setup or follow the ZIP steps below. The setup installs the EDMC companion only, automatically replaces recognised previous versions without manual folder operations, removes its own temporary backup/workspace after success, and retains recovery files if automatic rollback fails. Close EDMC and confirm its active plugin directory. Manual ZIP backups stay under your control and are not deleted by Setup. [Installation and rollback guide](docs/EDMC_COMPANION.md#install-with-the-windows-setup)
+
+**Manual ZIP installation:** the following folder-replacement steps are not required when using Setup.
 
 1. Download **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip** from the same stable release and verify it against **SHA256.txt**.
 2. Locate EDMC's active plugin directory in Settings > Plugins and close EDMC before replacing files. For an upgrade, follow the [migration guide](docs/EDMC_COMPANION.md#upgrade-from-v105) and move the old companion outside that directory. Extract the ZIP into the active plugin directory; the default is:

@@ -1,6 +1,6 @@
-# v1.0.6 stable release
+# v1.0.6 release (temporarily withdrawn)
 
-v1.0.6 is the current stable release. The [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) contains the portable Finder and two alternative EDMC companion packages. Previous release notes and checksums remain available in the [changelog](../RELEASE_NOTES.md).
+The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) remains withdrawn. The corrected Setup is tested and approved locally; the consolidated replacement assets await republication. v1.0.5 is the latest available stable release. The existing v1.0.6 tag is unchanged. Previous release notes and checksums remain available in the [changelog](../RELEASE_NOTES.md).
 
 ## Finder
 
@@ -21,7 +21,7 @@ v1.0.6 is the current stable release. The [GitHub Release](https://github.com/Li
 ## EDMC companion
 
 - The main panel is **Alliance Community Deposits**. EDMC 6.1.2 lists **EDHF_Alliance_Community_Deposits v. 1.0.6** in Settings → Plugins.
-- A per-user Windows setup EXE is available alongside the manual ZIP. During an upgrade from v1.0.5, the setup moves the old companion outside the active plugins directory before installing the new package. Follow the companion guide for manual ZIP migration and rollback.
+- A per-user Windows setup EXE is available alongside the manual ZIP. For recognised v1.0.5/v1.0.6 installations, Setup replaces the previous companion automatically: no manual moving, renaming or deletion of the old plugin folder is required. Close EDMC and confirm its active plugin directory. Setup temporarily moves the old companion outside Plugins for rollback, then deletes its own backup/workspace after successful activation. Failed rollback retains recovery files. Manual ZIP backups are user-managed and remain untouched; follow the companion guide for manual migration and rollback.
 - The compact System Deposits table keeps headers fixed, shows abbreviated bodies, and adjusts the Status column after a direct report. Long names wrap in the tracker and Status Report confirmation. Status Report Pending uses its existing separate retry command.
 - System Deposits uses automatic natural Body → Location → Material → Rigs ordering. Manual sorting/filter controls and Reset Filters were removed to keep the window lightweight; vertical and horizontal scrolling remain aligned with fixed headers.
 - Tracker geometry starts at 300 × 122 pixels and grows for long names; material and Location use separate lines. Existing saved positions, dragging, closing and navigation logic are preserved.
@@ -31,7 +31,7 @@ v1.0.6 is the current stable release. The [GitHub Release](https://github.com/Li
 
 - **ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe** is the standalone Finder for Windows. Its bundled Python runtime is included.
 - **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip** contains the manual EDMC package and is the asset name recognised by the EDMC updater.
-- **Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe** installs only the EDMC companion. Close EDMC before upgrading and confirm its active plugin location. The setup supports local Windows directories. It keeps previous companion files outside the plugin directory for recovery.
+- **Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe** installs only the EDMC companion. Close EDMC before upgrading and confirm its active plugin location. The corrected Setup supports local Windows directories and uses temporary backup files only for installation recovery; it does not keep a backup after successful activation.
 - Verify all three files against **SHA256.txt**. Community Deposits requires an authorised API key. Read permits browsing. Sync and direct reports require Write. RhinoSpotter is used for bookmark Sync. EDMC continues to identify the Commander from game data.
 
 [Installation, migration and rollback](EDMC_COMPANION.md) · [RhinoSpotter integration](RHINOSPOTTER.md) · [Frontier credits](../README.md#frontier-credits)
@@ -44,25 +44,31 @@ Production geographic matching uses a 150-metre inclusive limit. Rigs consensus,
 
 The isolated Finder/EDMC regression suite passed **231/231 tests** with Pillow after removal of the permissions indicator, with zero attempted network or real Credential Manager access. The subsequent commit changed only the icon, so the functional suite was not repeated for that asset-only change. Earlier integrated client checks used staging and isolated profiles, including the complete EDMC 6.1.2 process.
 
-The final Finder EXE was built by the official Windows BAT from application revision **ffecadf8606f35788cf3fca8d6cc035df3551582**. The build verified resources and every Windows icon variant against the approved ICO. Its manual frozen acceptance test passed; preceding manual checks also covered the Settings theme fix and grouped Community distance. The companion ZIP and setup retain their previously approved bytes. Their 22-file payload is identical to the current companion sources, and the isolated installed setup payload matches the ZIP byte for byte. Documentation-only revisions do not change these artifact checksums.
+The final Finder EXE was built by the official Windows BAT from application revision **ffecadf8606f35788cf3fca8d6cc035df3551582**. The build verified resources and every Windows icon variant against the approved ICO. Its manual frozen acceptance test passed; preceding manual checks also covered the Settings theme fix and grouped Community distance. Finder and the companion ZIP retain their previously approved bytes.
+
+The replacement Setup corresponds to installer revision **157613a6beae8dfab539747ac53cd746479d4c33**. It was compiled with Inno Setup 7.1.1 and promoted from the exact tested candidate without recompilation. All six native isolated scenarios passed: clean installation, v1.0.5 upgrade, repeated v1.0.6 reinstall, both recognised folders, replacement failure with complete rollback, and forced rollback failure preserving recovery files. Successful installations left no new backup/workspace; pre-existing backups and synthetic settings, credential state, fingerprints and Pending data were preserved. The real Windows Credential Manager was not used. All 18 packaging tests passed. These checks were not repeated during promotion.
+
+The companion's 22-file payload is identical to the current sources, and the tested installed Setup payload matches the unchanged ZIP byte for byte. Documentation-only revisions do not change these artifact checksums.
 
 ## Final artifacts
 
-The verified v1.0.6 release files are listed below. The Finder is portable; the companion ZIP and setup are alternative installation methods. Download all files from the [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) and compare the chosen package against its SHA256.txt.
+The table and checksums below identify the approved consolidated replacement artifacts. Finder and ZIP are unchanged; Setup is the corrected, already-tested installer. The Finder is portable; the companion ZIP and setup are alternative installation methods. Downloads remain unavailable until the Release is republished.
 
 | File | Size (bytes) |
 | --- | ---: |
 | `ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe` | 23,946,694 |
 | `Hotspots-Finder-EDMC-Plugin-v1.0.6.zip` | 69,833 |
-| `Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe` | 2,224,240 |
+| `Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe` | 2,167,991 |
 
-The release's **SHA256.txt** must contain:
+The replacement release's **SHA256.txt** contains:
 
 ```text
 3e90ea360410e9414aa6db9262b18dd72dcd95c7e8f02abaa420a1c5c146d400  ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe
 720d93e5af8e962a27655444e1aa00a3e96750a1d36ea9190f536c817408b3fd  Hotspots-Finder-EDMC-Plugin-v1.0.6.zip
-92cb19f761c7a8de6eded51170df257aeeb9831128a49667d075848007f61ab4  Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe
+b86b2b291f81e16d83b6f414e06aac908b786f4f222b7f7038f3bce0b1b3b7af  Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe
 ```
+
+For provenance only, the superseded Setup from the withdrawn release was **2,224,240 bytes**, SHA256 `92cb19f761c7a8de6eded51170df257aeeb9831128a49667d075848007f61ab4`. It retained backups after success and is not the replacement installer. That older binary and its original checksum file are preserved locally.
 
 ## Publication checks
 

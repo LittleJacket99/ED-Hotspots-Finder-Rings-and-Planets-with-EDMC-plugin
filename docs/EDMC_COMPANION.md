@@ -4,9 +4,11 @@ The main EDMC panel is **Alliance Community Deposits**. EDMC 6.1.2 shows **EDHF_
 
 Choose either the per-user Windows setup or the manual ZIP. Both deploy the same companion payload. The portable Finder EXE is a separate download.
 
-The current stable downloads are in the [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6): [Windows setup](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe) or [manual ZIP](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-v1.0.6.zip). Compare the chosen package against [SHA256.txt](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/SHA256.txt) before installing; the [v1.0.6 notes](RELEASE_v1.0.6.md#final-artifacts) also contain the verified hashes.
+The v1.0.6 Release remains temporarily withdrawn. The corrected Setup and consolidated replacement artifacts are approved locally; its [Release page](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) and download links remain unavailable until republication. Compare the chosen package against the replacement release's SHA256.txt. The [v1.0.6 notes](RELEASE_v1.0.6.md#final-artifacts) list the new approved checksums and identify the superseded Setup separately.
 
 ## Upgrade from v1.0.5
+
+**Manual ZIP upgrade:** follow these steps when replacing the companion yourself. The Windows setup automates the replacement as described below; it does not retain a rollback copy after a successful installation.
 
 1. Find the active plugin directory in EDMC Settings > Plugins, then close EDMC and Finder. Use the configured directory if it differs from the default.
 2. Extract **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip** to a staging directory outside the active plugin directory. Verify that **EDHF_Alliance_Community_Deposits/load.py** is present.
@@ -14,13 +16,19 @@ The current stable downloads are in the [v1.0.6 GitHub Release](https://github.c
 4. Move the prepared **EDHF_Alliance_Community_Deposits** folder into the active plugin directory. Confirm it is the only copy of this companion, then restart EDMC. For a clean install, skip the old-folder backup.
 5. To roll back, close EDMC, move the new folder out of the active plugin directory, and restore the backup under its original folder name before restarting.
 
-Preserve EDMC settings, Windows credentials, %APPDATA%\HotspotsFinder (including Sync state and Pending reports), and the adjacent RhinoSpotter plugin. The setup EXE follows the same staging, backup and single-plugin transition.
+Preserve EDMC settings, Windows credentials, %APPDATA%\HotspotsFinder (including Sync state and Pending reports), and the adjacent RhinoSpotter plugin. Manual ZIP backups are under your control; Setup does not remove them.
 
 ## Install with the Windows setup
 
 Run **Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe** as the Windows user who runs EDMC. Confirm the plugin directory shown by Setup. It checks the EDMC TOML configuration first and consults the legacy registry when the TOML is absent. If detection cannot establish a reliable destination, verify it in the wizard. The suggested default is %LOCALAPPDATA%\EDMarketConnector\plugins. Custom paths on local drives are supported. Close EDMC completely, including its tray icon, before proceeding.
 
-Setup stages the payload and moves recognised previous companion folders to a dated **EDHF-companion-backup** directory beside the plugin directory. The installer shows or logs the backup location. A failed replacement restores moved folders where Windows permits it. If automatic recovery reports an error or Setup was interrupted, keep EDMC closed and review the backup before moving any folders. Restore only one companion folder to the active plugin directory. If an installation previously had both folder names, choose the version to restore.
+For a recognised v1.0.5 or v1.0.6 installation, Setup performs the replacement automatically. You do not need to extract the ZIP or manually move, rename or delete the previous companion folder. The manual steps above apply only when you choose ZIP installation. Unrecognised or unsafe destinations still require review rather than automatic deletion.
+
+Setup stages the payload and temporarily moves recognised previous companion folders to a fresh **EDHF-companion-backup** workspace beside the plugin directory. Once the new companion is activated, Setup deletes that workspace and the backups it created. It does not enumerate or remove pre-existing backups or unrelated folders, and it does not change settings, Windows credentials, fingerprints or Pending state.
+
+A failed replacement restores moved folders using the existing rollback mechanism. If rollback cannot restore every folder, the workspace is retained and the error identifies its location. Keep EDMC closed and review that backup before recovery. If Windows prevents cleanup after successful activation, Setup reports the temporary files it could not remove; the new companion stays installed. An interrupted process may also require manual review of its workspace.
+
+Setup's automatic rollback protects a failed installation, not a later voluntary downgrade. To retain a manual recovery copy after success, create your own backup outside Plugins before running Setup or retain the previous release ZIP. Such pre-existing backups are left untouched.
 
 To switch from setup to ZIP, close EDMC, move the installed companion folder to a backup outside the plugin directory and place the verified ZIP folder in its place. Setup deploys only the companion folder. To remove it, move that folder out of the active plugin directory with EDMC closed. Setup has no registered uninstaller, so a manual ZIP upgrade can replace the setup files without leaving a stale uninstall entry.
 
