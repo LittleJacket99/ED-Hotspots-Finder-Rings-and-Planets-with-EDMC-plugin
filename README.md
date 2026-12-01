@@ -124,11 +124,14 @@ Every discovery contributed by a Commander can help other agents locate valuable
 5. Keep deposit information up to date through synchronization and Status Reports.
 
 ```mermaid
-flowchart TD
-    R["RhinoSpotter — Record discoveries"] --> F["Finder — Search & Sync"]
-    R --> E["EDMC Plugin — Scan, Sync & Report"]
-    F <--> D["Alliance Community Deposits — Shared database"]
-    E <--> D
+flowchart LR
+    R["RhinoSpotter"] --> F["Finder"]
+    R --> E["EDMC Plugin"]
+    F <-->|Search / Sync| D[("Alliance Community<br/>Deposits")]
+    E <-->|Scan / Sync / Report| D
+
+    classDef database fill:#163b24,stroke:#57c85b,color:#ffffff,stroke-width:2px;
+    class D database;
 ```
 
 The database combines community contributions and updates to maintain shared information about deposit locations, materials, density, rigs and availability.
