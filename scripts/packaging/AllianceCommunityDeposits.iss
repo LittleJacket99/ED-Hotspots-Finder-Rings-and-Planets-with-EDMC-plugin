@@ -40,7 +40,7 @@ type
   end;
 
 var
-  BackupLocation, DetectionWarning: String;
+  DetectionWarning: String;
   InitialDestination, InitialDestinationCaption: String;
   DetectedDestination: String;
 
@@ -499,11 +499,19 @@ begin
     RaiseException(ErrorMessage + #13#10 + 'Any companion folders moved by Setup have been restored.');
   end;
 
-  if OldMoved or NewMoved then begin
-    BackupLocation := Workspace;
-    Log('Companion backup: ' + BackupLocation);
-  end else
-    RemoveDir(Workspace);
+  { Workspace was created exclusively by this activation. Never enumerate or
+    remove other EDHF-companion-backup folders. Cleanup is outside the rollback
+    block: the new companion is already active and the old files may now be
+    partially deleted if Windows prevents complete cleanup. }
+  Log('New companion activated. Removing temporary workspace: ' + Workspace);
+  if not DelTree(Workspace, True, True, True) then begin
+    Log('Temporary companion workspace could not be completely removed: ' + Workspace);
+    SuppressibleMsgBox(
+      'The companion was installed successfully, but temporary installation files could not be completely removed:' + #13#10 +
+      Workspace + #13#10 +
+      'Close any application using these files and remove this temporary folder manually.',
+      mbInformation, MB_OK, IDOK);
+  end;
 end;
 
 
@@ -539,11 +547,4 @@ begin
     if CreatedPlugins then
       RemoveDir(Plugins);
   end;
-end;
-
-procedure CurPageChanged(CurPageID: Integer);
-begin
-  if (CurPageID = wpFinished) and (BackupLocation <> '') then
-    WizardForm.FinishedLabel.Caption := WizardForm.FinishedLabel.Caption + #13#10#13#10 +
-      'Previous companion files were saved outside the plugin directory:' + #13#10 + BackupLocation;
 end;
