@@ -443,6 +443,43 @@ class FinderGuiSettingsTests(unittest.TestCase):
             self.assertEqual(selector(restarted).get(), "Beta")
             self.assertEqual(selector(restarted).cget("values"), ("aLPHA", "Beta"))
 
+    def test_commander_settings_without_permission_label_or_background_probe(self):
+        for theme in ("deep_black", "green_warm"):
+            with self.subTest(theme=theme), \
+                    patch.object(community_deposits, "profile_access") as probe, \
+                    patch.object(community_deposits, "fetch_all_deposits") as fetch:
+                app = self.create_app(theme=theme)
+                app._open_settings_dialog()
+                app.update()
+                self.assertFalse(hasattr(app, "community_access_var"))
+                window = app._settings_window
+                label = next(w for w in descendants(window)
+                             if isinstance(w, tk.Label) and w.cget("text") == "Commander")
+                combo = next(w for w in label.master.winfo_children() if isinstance(w, ttk.Combobox))
+                key = next(w for w in label.master.winfo_children()
+                           if isinstance(w, tk.Entry) and w.cget("show") == "*")
+                key.insert(0, "synthetic-unused-key")
+                generation = app._community_credentials_generation
+                combo.set("Synthetic Commander")
+                combo.event_generate("<<ComboboxSelected>>")
+                app.update()
+                self.assertEqual(key.get(), "")
+                self.assertEqual(app._active_community_commander(), "Synthetic Commander")
+                self.assertGreater(app._community_credentials_generation, generation)
+                self.assertLess(combo.winfo_y() + combo.winfo_height(), key.winfo_y())
+                self.assertLessEqual(combo.winfo_x() + combo.winfo_width(), combo.master.winfo_width())
+                texts = []
+                for widget in descendants(window):
+                    if isinstance(widget, tk.Label):
+                        variable = widget.cget("textvariable")
+                        texts.append(str(widget.getvar(variable)) if variable else str(widget.cget("text")))
+                self.assertNotIn("Permissions not checked", texts)
+                self.assertNotIn("Checking permissions…", texts)
+                probe.assert_not_called()
+                fetch.assert_not_called()
+                self.destroy_app(app)
+                self.apps.remove(app)
+
     def test_invalid_settings_are_rejected_and_old_large_values_start_safely(self):
         app = self.create_app(distance=250)
         self.assertEqual(app.max_distance_var.get(), "100")

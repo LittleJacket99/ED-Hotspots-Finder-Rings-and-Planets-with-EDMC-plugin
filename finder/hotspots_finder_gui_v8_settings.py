@@ -231,7 +231,6 @@ class FinderV8SettingsMixin:
                 status_label.place_configure(y=55, height=20)
                 commander_label.place_configure(y=78)
                 api_commander_entry.place_configure(y=75)
-                access_label.place_configure(y=78)
                 api_key_label.place_configure(y=112)
                 api_key_entry.place_configure(y=109)
                 rhino_help_label.place_configure(y=130, height=34)
@@ -249,7 +248,6 @@ class FinderV8SettingsMixin:
                 status_label.place_configure(y=77)
                 commander_label.place_configure(y=109)
                 api_commander_entry.place_configure(y=105)
-                access_label.place_configure(y=109)
                 api_key_label.place_configure(y=143)
                 api_key_entry.place_configure(y=139)
                 rhino_help_label.place_configure(y=177, height=45)
@@ -466,25 +464,10 @@ class FinderV8SettingsMixin:
             font=("Segoe UI", 9),
         )
         api_commander_entry.place(x=92, y=105, width=180, height=25)
-        shown_access = tk.StringVar(window, value=self.community_access_var.get())
-        access_label = tk.Label(
-            rhino_panel, textvariable=shown_access,
-            bg=COLORS["panel"], fg=COLORS["muted"], anchor="w", font=("Segoe UI", 9),
-        )
-        access_label.place(x=284, y=109, width=255)
-        def update_access(*_args):
-            selected = app_settings.commander_identity(self._active_community_commander())
-            entered = app_settings.commander_identity(api_commander_var.get())
-            shown_access.set(self.community_access_var.get() if selected == entered else "Save to select")
-
         def commander_edited(*_args):
             api_key_var.set("")
-            update_access()
 
         api_commander_var.trace_add("write", commander_edited)
-        access_trace = self.community_access_var.trace_add("write", update_access)
-        window.bind("<Destroy>", lambda event: self.community_access_var.trace_remove("write", access_trace)
-                    if event.widget is window else None, add="+")
 
         def select_commander(_event):
             previous = self.v8_settings.get("community_api", {})
@@ -501,7 +484,6 @@ class FinderV8SettingsMixin:
                 self.v8_settings["community_api"] = profiles
             api_commander_entry.configure(values=profiles["commanders"])
             self._community_credentials_changed(profiles["commander"])
-            update_access()
 
         api_commander_entry.bind("<<ComboboxSelected>>", select_commander)
         api_key_label = tk.Label(rhino_panel, text="API Key", bg=COLORS["panel"], fg=COLORS["muted"],

@@ -26,7 +26,6 @@ class FinderV8CommunityApp(FinderV8App):
     def __init__(self):
         self._community_credentials_generation = 0
         super().__init__()
-        self.community_access_var = tk.StringVar(master=self, value="Permissions not checked")
 
     def _build_ui(self):
         self.community_deposits_enabled = tk.BooleanVar(master=self, value=False)
@@ -538,38 +537,23 @@ class FinderV8CommunityApp(FinderV8App):
         generation = self._community_credentials_generation + 1
         self._community_credentials_generation = generation
         self._set_community_results(COMMUNITY_FALLBACK_HEADERS, [])
-        self.community_access_var.set("Checking permissions…" if commander else "Select a Commander")
-        if not commander:
+        if not commander or not refresh_catalog:
             return
 
-        def apply(access, catalog):
+        def apply(catalog):
             if self._community_credentials_generation != generation:
                 return
-            self.community_access_var.set({
-                "missing": "No API key configured",
-                "read": "Read-only",
-                "write": "Read and Write",
-                "error": "Could not verify API key",
-            }[access])
-            if catalog is not None:
-                headers, rows = catalog
-                self._set_community_results(headers or COMMUNITY_FALLBACK_HEADERS, rows)
+            headers, rows = catalog
+            self._set_community_results(headers or COMMUNITY_FALLBACK_HEADERS, rows)
 
-        def verify():
+        def refresh():
             try:
-                access = community_deposits.profile_access(commander)
-            except Exception:
-                self.after(0, apply, "error", None)
+                catalog = community_deposits.fetch_all_deposits(commander=commander)
+            except (community_deposits.CommunityDepositsError, OSError):
                 return
-            catalog = None
-            if refresh_catalog and access != "missing":
-                try:
-                    catalog = community_deposits.fetch_all_deposits(commander=commander)
-                except (community_deposits.CommunityDepositsError, OSError):
-                    pass
-            self.after(0, apply, access, catalog)
+            self.after(0, apply, catalog)
 
-        threading.Thread(target=verify, daemon=True, name="Finder-Credential-Check").start()
+        threading.Thread(target=refresh, daemon=True, name="Finder-Catalog-Refresh").start()
 
     def _rhino_upload_failed(self, message):
         self._finish_rhino_upload("RhinoSpotter upload error")

@@ -110,18 +110,25 @@ class BetaRefinementTests(unittest.TestCase):
             module._worker_queue.put(('scan_error',('Sol','CMDR',generation,error)))
             module._handle_worker_event();self.assertFalse(module._cached_status_report_allowed)
 
-    def test_finder_key_check_clears_catalog_and_discards_old_key_responses(self):
+    def test_finder_catalog_refresh_discards_old_key_responses_without_permission_probe(self):
         tree=ast.parse((ROOT/'finder/hotspots_finder_gui_v8_community.py').read_text(encoding='utf-8'))
         node=next(n for n in ast.walk(tree) if isinstance(n,ast.FunctionDef) and n.name=='_community_credentials_changed')
         api=SimpleNamespace(profile_access=Mock(return_value='read'),fetch_all_deposits=Mock(return_value=(['Status'],[{'Status':'Active'}])))
         scope=dict(COMMUNITY_FALLBACK_HEADERS=['Status'],community_deposits=api,threading=threading)
         exec(compile(ast.Module(body=[node],type_ignores=[]),'fixture','exec'),scope)
-        view=SimpleNamespace(_community_credentials_generation=0,_set_community_results=Mock(),community_access_var=Mock(),after=Mock())
+        view=SimpleNamespace(_community_credentials_generation=0,_set_community_results=Mock(),after=Mock())
+        with patch.object(threading,'Thread') as thread:
+            scope[node.name](view,'CMDR')
+            thread.assert_not_called()
+        self.assertEqual(view._community_credentials_generation,1)
+        view._set_community_results.assert_called_with(['Status'],[])
         with patch.object(threading,'Thread') as thread:
             scope[node.name](view,'CMDR',refresh_catalog=True);first=thread.call_args.kwargs['target']
             scope[node.name](view,'CMDR',refresh_catalog=True);second=thread.call_args.kwargs['target']
         first();args=view.after.call_args.args;view._set_community_results.reset_mock();args[1](*args[2:]);view._set_community_results.assert_not_called()
         second();args=view.after.call_args.args;args[1](*args[2:]);self.assertEqual(view._set_community_results.call_args.args[1],[{'Status':'Active'}])
+        api.profile_access.assert_not_called()
+        self.assertEqual(api.fetch_all_deposits.call_count,2)
 
     def test_late_old_key_receipt_refreshes_pending_from_disk_without_applying_old_data(self):
         from edmc_plugin.EDHF_Alliance_Community_Deposits import status_reports
