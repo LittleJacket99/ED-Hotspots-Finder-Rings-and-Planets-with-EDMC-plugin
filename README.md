@@ -154,6 +154,8 @@ ED Hotspots Finder and its EDMC companion integrate with RhinoSpotter, allowing 
 
 RhinoSpotter 5.1+ is recommended for bookmark synchronization. It is optional for browsing existing deposits and is not bundled with or affiliated with ED Hotspots Finder.
 
+**Note:** RhinoSpotter Standalone is not currently officially supported. Please use the EDMC version of RhinoSpotter for bookmark synchronization.
+
 Read more: [RhinoSpotter Integration Guide](docs/RHINOSPOTTER.md)
 
 ## Quick start
