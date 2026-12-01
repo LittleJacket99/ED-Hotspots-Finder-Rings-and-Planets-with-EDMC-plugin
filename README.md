@@ -86,8 +86,8 @@ Available in EDMarketConnector as **Alliance Community Deposits**, the plugin br
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/edmc-plugin-panel.png" width="650" alt="EDMC companion panel"><br><em>Companion panel</em></td>
-    <td align="center"><img src="docs/images/edmc-plugin-tracker.png" width="320" alt="Navigation tracker"><br><em>Navigation HUD</em></td>
+    <td align="center"><img src="docs/images/edmc-plugin-panel.png" width="400" alt="EDMC companion panel"><br><em>Companion panel</em></td>
+    <td align="center"><img src="docs/images/edmc-plugin-tracker.png" width="200" alt="Navigation tracker"><br><em>Navigation HUD</em></td>
   </tr>
 </table>
 
@@ -98,8 +98,8 @@ Available in EDMarketConnector as **Alliance Community Deposits**, the plugin br
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/edmc-plugin-sync-preview.png" width="300" alt="Sync Preview"><br><em>Sync Preview</em></td>
-    <td align="center"><img src="docs/images/edmc-plugin-status.png" width="300" alt="Status Report"><br><em>Status Report</em></td>
+    <td align="center"><img src="docs/images/edmc-plugin-sync-preview.png" width="480" alt="Sync Preview"><br><em>Sync Preview</em></td>
+    <td align="center"><img src="docs/images/edmc-plugin-status.png" width="480" alt="Status Report"><br><em>Status Report</em></td>
   </tr>
 </table>
 
