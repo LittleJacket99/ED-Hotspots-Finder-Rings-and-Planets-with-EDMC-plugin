@@ -1,6 +1,6 @@
-# ED Hotspots Finder + EDMC — v1.0.6 (prepared for release)
+# ED Hotspots Finder + EDMC — v1.0.6
 
-v1.0.5 remains the latest published stable release. The v1.0.6 artifacts are approved locally and await publication. See the [complete v1.0.6 notes](docs/RELEASE_v1.0.6.md) for the application revision, verification record and [final checksums](docs/RELEASE_v1.0.6.md#final-artifacts).
+v1.0.6 is the current stable release. Download the packages from the [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6). See the [complete v1.0.6 notes](docs/RELEASE_v1.0.6.md) for the application revision, verification record and [final checksums](docs/RELEASE_v1.0.6.md#final-artifacts).
 
 ## Finder
 

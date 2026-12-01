@@ -1,6 +1,6 @@
-# v1.0.6 release candidate
+# v1.0.6 stable release
 
-v1.0.5 remains the published stable version. The v1.0.6 packages are Windows release candidates.
+v1.0.6 is the current stable release. The [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) contains the portable Finder and two alternative EDMC companion packages. Previous release notes and checksums remain available in the [changelog](../RELEASE_NOTES.md).
 
 ## Finder
 
@@ -40,7 +40,7 @@ v1.0.5 remains the published stable version. The v1.0.6 packages are Windows rel
 
 Production geographic matching uses a 150-metre inclusive limit. Rigs consensus, protected administrative corrections, canonical corrections, report reassociation and retirement are active in production after the rollout of migrations 0008–0011. Both clients can show available refusal reasons in Sync Pending. See [Community Deposits](COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).
 
-## Candidate verification
+## Release verification
 
 The isolated Finder/EDMC regression suite passed **231/231 tests** with Pillow after removal of the permissions indicator, with zero attempted network or real Credential Manager access. The subsequent commit changed only the icon, so the functional suite was not repeated for that asset-only change. Earlier integrated client checks used staging and isolated profiles, including the complete EDMC 6.1.2 process.
 
@@ -48,7 +48,7 @@ The final Finder EXE was built by the official Windows BAT from application revi
 
 ## Final artifacts
 
-These are approved local release files, not a declaration that v1.0.6 has been published. The Finder is portable; the companion ZIP and setup are alternative installation methods. v1.0.5 remains the published stable release.
+The verified v1.0.6 release files are listed below. The Finder is portable; the companion ZIP and setup are alternative installation methods. Download all files from the [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) and compare the chosen package against its SHA256.txt.
 
 | File | Size (bytes) |
 | --- | ---: |
