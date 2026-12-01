@@ -92,7 +92,7 @@ Available in EDMarketConnector as **Alliance Community Deposits**, the plugin br
 </table>
 
 <p align="center">
-  <img src="docs/images/edmc-plugin-results.png" width="1050" alt="EDMC System Deposits table">
+  <img src="docs/images/edmc-plugin-results.png" width="650" alt="EDMC System Deposits table">
 </p>
 <p align="center"><em>System Deposits.</em></p>
 
