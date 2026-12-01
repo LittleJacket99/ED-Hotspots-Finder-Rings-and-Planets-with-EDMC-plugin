@@ -8,19 +8,23 @@ Community Deposits is a shared catalog of planetary surface deposits. Access is 
 
 Community results show Rigs, Density and compact Status; Amount remains in the API/database but is hidden. The window supports native resize/maximize/restore, with fixed filters and variable results width. Expand Results explicitly hides/restores filters and horizontal scrolling remains available. The minimum width is half the initial width; minimum height retains access to the fixed filters. Small screens can be constrained by this scaled minimum. Settings includes developer credit/repository link; the header uses the original transparent Mahon logo.
 
+System and Distance (LY) are displayed only on the first row of each consecutive system group. The original distance is retained for every deposit for sorting and filtering. Groups are rebuilt after sorting/filtering and are based on the system, not on equal distances.
+
+Finder Settings remembers the selected Commander and retrieves that profile's key from Windows Credential Manager when needed. There is no permissions indicator or separate background permission check for a label. Catalog reads remain authenticated and Sync checks Write access before sending. Credential errors are still reported by the normal operations.
+
 ## EDMC
 
 Scan System reads all pages for the current system. Open Deposits uses its cache and Refresh Deposits refreshes stale data. System Deposits offers canonical-coordinate Start Tracking and **Status Report → Report Active / Report Depleted**. Direct reports require Write and confirmation, but no bookmark. The whole section can be moved using ▲ ▼ and its position is retained.
 
 ## Contribution and outcomes
 
-Finder's Upload RhinoSpotter Deposits and EDMC's Sync Bookmarks read local bookmarks, compare stable fingerprints and request confirmation. HTTP uploads contain no more than **five reports** per batch. Each item is authorized and handled independently; successful fingerprints survive partial failures. Unchanged content and timestamp-only changes do not cause new writes.
+Finder's **Sync Deposits to Database** and EDMC's **Sync Bookmarks** read local bookmarks, compare stable fingerprints and request confirmation. HTTP uploads contain no more than **five reports** per batch. Each item is authorized and handled independently; successful fingerprints survive partial failures. Unchanged content and timestamp-only changes do not cause new writes.
 
 - **Synced:** a confirmed contribution, including locally unchanged confirmed content.
 - **Skipped:** a known invalid/stale/unverifiable source version. Edit or re-mark when appropriate; identical retries cannot resolve it.
 - **Pending:** authentication, temporary or uncertain results. Correct the key or wait as directed and manually retry through the original Sync button.
 
-HTTP 429 stops further sends for that Commander. There is no automatic retry queue. Lost Status Report receipts use the separate **Retry pending Status Report** menu, keeping their original UUID across restarts. Deliberate new confirmations create new events. API key changes refresh cached permissions without restart.
+HTTP 429 stops further sends for that Commander. There is no automatic retry queue. Lost Status Report receipts use the separate **Retry pending Status Report** menu, keeping their original UUID across restarts. Deliberate new confirmations create new events. Finder invalidates obsolete results when the Commander or key changes and refreshes the catalog after a new key is saved. EDMC retains its permission/capability refresh on key changes; neither client requires a restart.
 
 ## Individual snapshots and shared Active/Depleted
 

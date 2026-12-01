@@ -7,15 +7,25 @@ v1.0.5 remains the published stable version. The v1.0.6 packages are Windows rel
 - Select a saved Commander in Settings → Community Deposits or type a name and save it. Finder remembers the selected profile and stores API keys in Windows Credential Manager.
 - Support Systems uses a required Reference system. It finds Fortified systems within 20 LY and Strongholds within 30 LY. Faction and Power can further narrow results.
 - Sync previews distinguish records ready to send from unchanged records already confirmed. Results separate new, modified, matched, unchanged, skipped and Sync Pending records.
-
 - Planet searches support Metallic Magma and Rocky Magma Volcanism filters with planet type and Only Landables constraints. Result filters group supported variants while cells retain original names.
 - Finder results abbreviate Body and Ring for display while preserving underlying data.
+- Systems results sort Population and Powerplay Progress numerically without changing their displayed formatting.
+- Community results show System and Distance (LY) once per consecutive system group. Underlying values remain available after sorting, filtering and column rearrangement.
+- Settings adopts theme changes immediately, including consecutive Deep Black/Green Warm changes and reopening the window.
+- The Windows application icon has transparent 32-bit variants optimised for 16, 24, 32, 48, 64 and 256 pixels, used by both the Tk window and EXE.
+- Removed the redundant permissions indicator and its separate background probe. Commander/API Key storage, authenticated reads and pre-Sync Write checks are retained, together with protection against obsolete asynchronous results.
+- Restored themed Max LY fields in enabled/disabled states. Refined the Planets/Community Deposits proportions and the System Input help layout without changing the window size. Support Systems help highlights Acquisition targets while retaining support for other Reference systems.
+- Nakato Kaine appears alphabetically in the general Power list; Edmund Mahon remains prioritised.
+- Reference Tables includes Rhino Mining Guide. RhinoSpotter remains an independent Fumlop project; Settings links to its repository instead of the former Get RhinoSpotter button. Integration and Sync are retained.
 
 ## EDMC companion
 
 - The main panel is **Alliance Community Deposits**. EDMC 6.1.2 lists **EDHF_Alliance_Community_Deposits v. 1.0.6** in Settings → Plugins.
 - A per-user Windows setup EXE is available alongside the manual ZIP. During an upgrade from v1.0.5, the setup moves the old companion outside the active plugins directory before installing the new package. Follow the companion guide for manual ZIP migration and rollback.
 - The compact System Deposits table keeps headers fixed, shows abbreviated bodies, and adjusts the Status column after a direct report. Long names wrap in the tracker and Status Report confirmation. Status Report Pending uses its existing separate retry command.
+- System Deposits uses automatic natural Body → Location → Material → Rigs ordering. Manual sorting/filter controls and Reset Filters were removed to keep the window lightweight; vertical and horizontal scrolling remain aligned with fixed headers.
+- Tracker geometry starts at 300 × 122 pixels and grows for long names; material and Location use separate lines. Existing saved positions, dragging, closing and navigation logic are preserved.
+- Sync Pending displays concise available rejection reasons. Start Tracking and Status Report retain the original selected deposit identity; direct-report retry preserves its Pending UUID.
 
 ## Packages and requirements
 
@@ -32,7 +42,27 @@ Production geographic matching uses a 150-metre inclusive limit. Rigs consensus,
 
 ## Candidate verification
 
-The isolated regression suite passed 227 tests with Pillow. The Finder GUI and the companion in the complete EDMC 6.1.2 process were exercised against staging using isolated profiles. The final portable Finder EXE, companion ZIP and companion setup were built and checked against their approved revisions. The final frozen Finder passed manual testing, including live theme changes in Settings.
+The isolated Finder/EDMC regression suite passed **231/231 tests** with Pillow after removal of the permissions indicator, with zero attempted network or real Credential Manager access. The subsequent commit changed only the icon, so the functional suite was not repeated for that asset-only change. Earlier integrated client checks used staging and isolated profiles, including the complete EDMC 6.1.2 process.
+
+The final Finder EXE was built by the official Windows BAT from application revision **ffecadf8606f35788cf3fca8d6cc035df3551582**. The build verified resources and every Windows icon variant against the approved ICO. Its manual frozen acceptance test passed; preceding manual checks also covered the Settings theme fix and grouped Community distance. The companion ZIP and setup retain their previously approved bytes. Their 22-file payload is identical to the current companion sources, and the isolated installed setup payload matches the ZIP byte for byte. Documentation-only revisions do not change these artifact checksums.
+
+## Final artifacts
+
+These are approved local release files, not a declaration that v1.0.6 has been published. The Finder is portable; the companion ZIP and setup are alternative installation methods. v1.0.5 remains the published stable release.
+
+| File | Size (bytes) |
+| --- | ---: |
+| `ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe` | 23,946,694 |
+| `Hotspots-Finder-EDMC-Plugin-v1.0.6.zip` | 69,833 |
+| `Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe` | 2,224,240 |
+
+The release's **SHA256.txt** must contain:
+
+```text
+3e90ea360410e9414aa6db9262b18dd72dcd95c7e8f02abaa420a1c5c146d400  ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe
+720d93e5af8e962a27655444e1aa00a3e96750a1d36ea9190f536c817408b3fd  Hotspots-Finder-EDMC-Plugin-v1.0.6.zip
+92cb19f761c7a8de6eded51170df257aeeb9831128a49667d075848007f61ab4  Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe
+```
 
 ## Publication checks
 

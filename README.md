@@ -125,7 +125,7 @@ Documentation: **[Hotspots Finder EDMC Plugin](docs/EDMC_COMPANION.md)** · **[P
 
 Access to the restricted Alliance Community Deposits service is **only for verified Mahon pledged CMDRs**. Standalone searches use their documented data sources. Production supports Rigs consensus, eligible canonical corrections, report reassociation, logical retirement and administrative protections. See [Community Deposits](docs/COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](docs/SYNC_TROUBLESHOOTING.md).
 
-Access is restricted to authorized users with a valid API key. **Read** permits browsing/tracking; **Write** permits bookmark sync and direct EDMC Status Reports. Configure the Commander's key in Finder Settings or EDMC's Configure Community API Keys. Inputs are masked and Windows Credential Manager storage is shared; changing the key rechecks cached permissions without restarting.
+Access is restricted to authorized users with a valid API key. **Read** permits browsing/tracking; **Write** permits bookmark sync and direct EDMC Status Reports. Configure the Commander's key in Finder Settings or EDMC's Configure Community API Keys. Inputs are masked and Windows Credential Manager storage is shared. Finder has no permissions indicator or separate background permission probe: catalog requests remain authenticated and Sync checks Write access before sending. Changing Commander or key invalidates obsolete results; EDMC retains its capability checks without restarting.
 
 In Finder Settings > Community Deposits, choose a saved Commander to switch immediately. Type a name and click Save to add or correct it. Finder remembers the selected name and uses only that Commander's credential and bookmarks for Sync.
 
@@ -146,7 +146,7 @@ The idea is simple:
 
 Players can record planetary deposits while playing, contribute compatible discoveries to the shared database, and make them available through ED Hotspots Finder's multi-system searches.
 
-#**Help build the database**
+**Help build the database**
 
 
 The usefulness of Community Deposits grows with every contribution.
@@ -189,7 +189,7 @@ Use the [Finder installation guide](docs/FINDER_INSTALLATION.md) for the portabl
 
 When v1.0.6 is available, follow the [EDMC migration guide](docs/EDMC_COMPANION.md#upgrade-from-v105) before installing it from either package. Install the Finder EXE separately and update the configured Open Finder path if needed.
 
-Both downloads are available from the same **GitHub Release**.
+Both tools use the same [GitHub Releases page](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases). v1.0.5 remains the published stable release; the three v1.0.6 assets and their checksums are prepared for publication. See the [v1.0.6 package list and SHA256](docs/RELEASE_v1.0.6.md#final-artifacts).
 
 **ED Hotspots Finder - Rings & Planets**
 
@@ -207,7 +207,7 @@ Python is not required for the public Windows build.
 Use the Windows setup or follow the ZIP steps below. The setup installs the EDMC companion only. [Installation and rollback guide](docs/EDMC_COMPANION.md#install-with-the-windows-setup)
 
 1. When published, manually download **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip** from the same stable release.
-2. Extract the ZIP into:
+2. Locate EDMC's active plugin directory in Settings > Plugins and close EDMC before replacing files. For an upgrade, follow the [migration guide](docs/EDMC_COMPANION.md#upgrade-from-v105) and move the old companion outside that directory. Extract the ZIP into the active plugin directory; the default is:
 
 ```text
 %LOCALAPPDATA%\EDMarketConnector\plugins\
@@ -222,7 +222,7 @@ Use the Windows setup or follow the ZIP steps below. The setup installs the EDMC
 4. Restart EDMarketConnector completely.
 5. Use **Scan System** to check Community Deposits in your current system, **Open Deposits** to reopen cached results and **Start Tracking** to navigate to a selected deposit.
 6. Install RhinoSpotter 5.1+ if you also want to use **Sync Bookmarks** and contribute your discoveries to the shared Community Deposits database.
-7. Use **Open Finder** from EDMC to launch the desktop application directly once you set the folder.
+7. Use **Open Finder** from EDMC to launch the desktop application directly once you select the new Finder EXE path.
 
 **Support Systems**
 
@@ -335,7 +335,7 @@ scripts\build_windows_v8.bat
 
 The internal build files still use **v8** in their filenames because that was the final development iteration before the first public release. Public versioning started at **v1.0.0**; the development branch targets **v1.0.6**.
 
-The build uses `scripts/HotspotsFinder-v8.spec`, bundles `app.ico`, `ED_Hotspots_Finder.png` and the original transparent `Mahon_logo.png`, and uses `hotspots_finder_gui_v8_final.py` as the entry point. The GitHub Release publishes the standalone executable with the public version in its filename.
+The build uses `scripts/HotspotsFinder-v8.spec`, bundles `assets/EDHF_logo.ico`, `assets/ED_Hotspots_Finder.png` and the original transparent `assets/Mahon_logo.png`, and uses `finder/hotspots_finder_gui_v8_final.py` as the entry point. The Windows icon includes transparent 32-bit variants at 16, 24, 32, 48, 64 and 256 pixels. The GitHub Release publishes the standalone executable with the public version in its filename.
 
 Expected release files after final verification. Run `scripts/build_companion_release.ps1 -IncludeInstaller` with Inno Setup 7 for the two companion packages. The same staged payload goes into both formats.
 
@@ -346,7 +346,7 @@ release\v1.0.6\Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe
 release\v1.0.6\SHA256.txt
 ```
 
-`build-v1.0.6` and `dist-v1.0.6` are isolated build intermediates. `release_manifest.json` lists 24 Finder modules, 11 shared modules, 20 EDMC modules and three graphics resources. Packaging excludes tests, smoke fixtures, credentials and personal data. Existing `release/v1.0.4/` files are not overwritten. The displayed version is v1.0.6; Windows numeric metadata is 1.0.6.0, string version is 1.0.6 and the prerelease flag is cleared. Build commands require a later authorized phase.
+`build-v1.0.6` and `dist-v1.0.6` are isolated build intermediates. `release_manifest.json` lists 24 Finder modules, 11 shared modules, 20 EDMC modules and three graphics resources. Packaging excludes tests, smoke fixtures, credentials and personal data. The displayed version is v1.0.6; Windows numeric metadata is 1.0.6.0, string version is 1.0.6 and the prerelease flag is cleared. For repeated release builds, run the BAT from a separate checkout or source snapshot to preserve previous outputs. The approved artifacts are already built; these instructions are for reproducing the build.
 
 The backend legacy cartel importer and standalone uploader have been removed; the active Finder RhinoSpotter modules remain required. Backend migration and deploy verification are separate from client packaging.
 
@@ -355,18 +355,21 @@ The backend legacy cartel importer and standalone uploader have been removed; th
 
 | Component | Role |
 | --- | --- |
-| `hotspots_finder_gui_v8_final.py` | Final desktop entry point and application-level behaviour |
-| `hotspots_finder_gui_v8_*.py` | Modular GUI layers used by the final interface |
-| `finder_engine.py` | Shared scan/filter helpers |
-| `local_scan.py` | Local scan orchestration |
-| `system_filter_search.py` | Faction/Power/Reference System resolution and system-name canonicalization |
-| `community_deposits.py` | Community Deposits API client |
-| `rhinospotter_sync.py` | RhinoSpotter record normalization and upload logic |
-| `rhinospotter_sync_service.py` | GUI-friendly RhinoSpotter sync wrapper |
-| `results_export.py` | CSV/XLSX export helpers |
-| `app_settings.py` | Persistent local settings |
-| `startup_splash.py` | Startup splash and first-window reveal handling |
+| `finder/hotspots_finder_gui_v8_final.py` | Final desktop entry point and application-level behaviour |
+| `finder/hotspots_finder_gui_v8_*.py` | Modular GUI layers used by the final interface |
+| `finder/finder_engine.py` | Shared scan/filter helpers |
+| `finder/local_scan.py` | Local scan orchestration |
+| `finder/system_filter_search.py` | Faction/Power/Reference System resolution and system-name canonicalization |
+| `finder/community_deposits.py` | Community Deposits API client |
+| `finder/rhinospotter_sync.py` | RhinoSpotter record normalization and upload logic |
+| `finder/rhinospotter_sync_service.py` | GUI-friendly RhinoSpotter sync wrapper |
+| `finder/results_export.py` | CSV/XLSX export helpers |
+| `finder/app_settings.py` | Persistent local settings |
+| `finder/startup_splash.py` | Startup splash and first-window reveal handling |
 | `scripts/HotspotsFinder-v8.spec` | PyInstaller configuration used by the current Windows build |
+| `assets/` | Windows icon, splash/logo and header graphics |
+| `edmc_plugin/EDHF_Alliance_Community_Deposits/` | Companion package and shared client modules |
+| `docs/` and `tests/` | Guides and automatic regression tests |
 
 **Privacy and network access**
 

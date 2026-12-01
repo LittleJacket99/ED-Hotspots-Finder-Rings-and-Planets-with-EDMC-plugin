@@ -14,9 +14,9 @@ Both mappings/serializers preserve available timestamps, including a space separ
 
 ## Sync and credentials
 
-Use Finder Settings or EDMC Configure Community API Keys to store a Commander-specific key in Windows Credential Manager. The input is masked. Read permits community catalog access; Write permits bookmark contributions and direct EDMC events. To use both, configure a key with both permissions. The Worker verifies the key and Commander. Switching keys invalidates old cached permissions and responses without restarting.
+Use Finder Settings or EDMC Configure Community API Keys to store a Commander-specific key in Windows Credential Manager. The input is masked. Read permits community catalog access; Write permits bookmark contributions and direct EDMC events. To use both, configure a key with both permissions. The Worker verifies the key and Commander. Finder has no permissions label or separate background label check; authenticated reads and pre-Sync Write checks remain active. Changing the selected Commander or key invalidates obsolete Finder results. EDMC retains its capability checks and discards obsolete responses without restarting.
 
-Finder uses Upload RhinoSpotter Deposits; EDMC uses Sync Bookmarks. Preview and confirmation remain mandatory. Stable-ID content fingerprints are the change detector; revision() is metadata, not the sole detector. A change only to updated_at does not trigger an upload. Technical completion and genuine content/depletion changes are considered separately.
+Finder uses **Sync Deposits to Database**; EDMC uses **Sync Bookmarks**. Preview and confirmation remain mandatory. Stable-ID content fingerprints are the change detector; revision() is metadata, not the sole detector. A change only to updated_at does not trigger an upload. Technical completion and genuine content/depletion changes are considered separately.
 
 Requests contain at most five reports. Readers follow all authenticated pages. Synced means confirmed or previously confirmed unchanged. Skipped means a definite source-version/validation refusal; a real source edit/version can make it eligible again. Pending means a recoverable or uncertain outcome; manually use the same Sync button after fixing credentials, waiting for 429 backoff or restoring connectivity. Partial successes are retained. No automatic resend queue exists.
 

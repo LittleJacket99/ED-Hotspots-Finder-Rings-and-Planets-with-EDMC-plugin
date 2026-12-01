@@ -1,6 +1,21 @@
 # Hotspots Finder EDMC Plugin — Release Notes
 
-Inside EDMarketConnector the plugin is displayed as **Hotspots Finder Deposits Companion**.
+In v1.0.6 the main EDMarketConnector panel is **Alliance Community Deposits**. Settings > Plugins in EDMC 6.1.2 lists **EDHF_Alliance_Community_Deposits v. 1.0.6**. Older names and installation paths below refer to their historical releases.
+
+## v1.0.6 — Prepared for release
+
+v1.0.5 remains the published stable release. The approved v1.0.6 packages await publication.
+
+- Renamed the package from EDHF_Community_Navigator to EDHF_Alliance_Community_Deposits while preserving credential targets, EDMC preferences, shared fingerprints/cache, mutex and Status Report Pending UUIDs.
+- Added a per-user Windows setup alongside the manual ZIP. Both contain the same 20 modules plus README and LICENSE. The portable Finder is a separate application. Follow the [migration guide](EDMC_COMPANION.md#upgrade-from-v105) to keep one active companion and retain code backups outside Plugins.
+- Setup detects the TOML plugin directory first, falls back to the legacy registry only when TOML is absent, and allows destination confirmation/editing. Uncertain silent destinations require an explicit validated path. Duplicate-copy and reparse-point checks are retained.
+- Simplified System Deposits uses natural Body → Location → Material → Rigs ordering, abbreviated bodies, fixed headings and aligned vertical/horizontal scrolling. Intermediate manual filters and sorting controls are absent.
+- Status Report updates resize the Status column; Start Tracking and Status Report continue using the original selected deposit. Long names fit the confirmation dialogs.
+- The tracker starts at 300 × 122 pixels, grows for long names and displays material and Location on separate lines, preserving saved geometry and navigation behaviour.
+- Sync Pending includes concise available rejection reasons with generic fallback. Direct Status Report retry keeps its existing Pending UUID workflow; no automatic resend queue is introduced.
+- Existing Finder/EDMC persistent state and API contracts remain compatible. Shared service rules now include 150-metre matching, Rigs consensus, protected canonical corrections, reassociation and retirement; see [Community Deposits](COMMUNITY_DEPOSITS.md).
+
+The companion ZIP and setup were not rebuilt for the later Finder-only changes. See the [final v1.0.6 hashes and verification record](RELEASE_v1.0.6.md#final-artifacts). Historical notes follow unchanged.
 
 ## v1.0.2 — First public EDMC Plugin release
 

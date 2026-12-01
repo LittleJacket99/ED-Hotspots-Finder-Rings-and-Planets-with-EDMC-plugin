@@ -1,3 +1,42 @@
+# ED Hotspots Finder + EDMC — v1.0.6 (prepared for release)
+
+v1.0.5 remains the latest published stable release. The v1.0.6 artifacts are approved locally and await publication. See the [complete v1.0.6 notes](docs/RELEASE_v1.0.6.md) for the application revision, verification record and [final checksums](docs/RELEASE_v1.0.6.md#final-artifacts).
+
+## Finder
+
+- Saved multi-Commander selection uses profile-specific keys in Windows Credential Manager and rejects obsolete asynchronous results.
+- Support Systems searches Fortified systems within 20 LY and Strongholds within 30 LY of a required Reference system, with optional Faction/Power constraints.
+- Metallic Magma and Rocky Magma filters combine with planet types and Only Landables; contextual filters group variants while cells retain original names.
+- Body and Ring are abbreviated for display only. Community System and Distance (LY) appear once per consecutive system group; source values remain available for sorting and filtering.
+- Population and Powerplay Progress sort numerically with their existing display format.
+- Deep Black/Green Warm changes immediately recolour Settings, including reopening and consecutive changes.
+- A new Windows icon supplies transparent 32-bit variants for 16, 24, 32, 48, 64 and 256 pixels.
+- Removed the redundant permissions label and its dedicated HTTP check. Actual authentication, pre-Sync Write checks, credential error messages and Commander isolation are retained.
+- Refined Planets/Community box proportions, System Input help and Support Systems help. Restored themed Max LY enabled/disabled states and moved Nakato Kaine into the alphabetic general Power list.
+- Added Rhino Mining Guide to Reference Tables. Settings includes the independent RhinoSpotter project credit/repository link; the former Get RhinoSpotter button is removed while integration remains.
+- Sync Preview and completion distinguish new, modified, matched, unchanged, skipped and Pending outcomes; available refusal reasons appear with Sync Pending.
+
+## EDMC companion and installation
+
+- Renamed the package to **EDHF_Alliance_Community_Deposits**, retaining **Alliance Community Deposits** in EDMC's main panel and preserving persistent identifiers and user data.
+- Added a per-user Windows setup as an alternative to the manual ZIP. Both deploy the same 22-file payload; legacy code backups remain outside Plugins to avoid duplicate loading.
+- The lightweight System Deposits table has abbreviated bodies, natural Body → Location → Material → Rigs ordering, fixed headers and aligned scrolling. The intermediate manual filters/sort controls were removed.
+- Status changes resize the Status column without requiring the window to be reopened. Actions remain bound to the original selected record.
+- The 300 × 122 tracker grows for long names and separates material from Location. Long-name dialogs and Status Report Pending retry remain supported.
+- Sync Pending exposes concise available refusal reasons. The updater continues to identify the companion by the versioned ZIP; the setup is an additional asset.
+
+## Community Deposits service
+
+Production uses inclusive 150-metre matching, Rigs consensus, protected administrative corrections, eligible canonical Location/material/Density corrections, report reassociation and logical retirement. Original report data and shared Active/Depleted evidence remain distinct. See [Community Deposits](docs/COMMUNITY_DEPOSITS.md) and [Sync troubleshooting](docs/SYNC_TROUBLESHOOTING.md) for conditions and refusal handling.
+
+## Distribution and verification
+
+The portable Finder EXE includes Python. The companion ZIP and setup install only the EDMC plugin and are alternatives, not additional Finder installers. Follow the [Finder guide](docs/FINDER_INSTALLATION.md) or [EDMC migration guide](docs/EDMC_COMPANION.md#upgrade-from-v105).
+
+The functional suite passed **231/231 tests** before the final icon-only revision. The final Finder EXE passed manual acceptance; all artifact hashes and companion payload parity were verified. No published release or historical checksum below has been replaced.
+
+---
+
 # ED Hotspots Finder + EDMC — v1.0.5
 
 Stable release with improved Alliance Community Deposits integration, RhinoSpotter synchronization and desktop/plugin usability.

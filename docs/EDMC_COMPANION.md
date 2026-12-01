@@ -4,6 +4,8 @@ The main EDMC panel is **Alliance Community Deposits**. EDMC 6.1.2 shows **EDHF_
 
 Choose either the per-user Windows setup or the manual ZIP. Both deploy the same companion payload. The portable Finder EXE is a separate download.
 
+Downloads use the [official GitHub Releases page](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases). v1.0.5 remains the published stable release. The v1.0.6 instructions below apply when that release is published. Compare the chosen package against its release's **SHA256.txt** before installing; the [prepared v1.0.6 notes](RELEASE_v1.0.6.md#final-artifacts) contain the approved hashes.
+
 ## Upgrade from v1.0.5
 
 1. Find the active plugin directory in EDMC Settings > Plugins, then close EDMC and Finder. Use the configured directory if it differs from the default.
@@ -31,7 +33,7 @@ Run **scripts/build_companion_release.ps1** for the ZIP or pass **-IncludeInstal
 ## Commands and credentials
 
 - Sync Bookmarks reads RhinoSpotter's public API and asks for confirmation. Scan System loads authenticated pages; Open Deposits reopens the cached system; Refresh Deposits refreshes stale data.
-- System Deposits contains the compact community table and Status Report/Start Tracking below it. Amount, update columns and lower details panel are absent. Rigs and Density remain unchanged.
+- System Deposits contains the compact community table and Status Report/Start Tracking below it. Amount, update columns and lower details panel are absent. Rigs and Density display the canonical values returned by the service; the table does not edit them.
 - Configure Community API Keys uses masked input and Windows Credential Manager. Read permits browsing/tracking; Write permits Sync and direct events. Permissions refresh on key changes without restarting, and stale asynchronous responses cannot grant old permissions.
 - Start Tracking uses canonical target coordinates and a finite positive live radius or canonical fallback. Travel/approach guidance, heading and altitude-aware calculations are retained.
 - The small title arrows move the whole section, preserving internal widget order. Their preference survives restart. Host geometry is checked before moving; limits/busy/unsupported layouts disable the arrows.
