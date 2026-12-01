@@ -215,7 +215,7 @@ ED Hotspots Finder – Rings & Planets was created using assets and imagery from
 
 [Frontier's Elite Dangerous media usage rules](https://forums.frontier.co.uk/threads/elite-dangerous-media-usage-rules.510879/)
 
-Verification of Frontier's media usage rules for the Alliance/Mahon logo remains open for this release candidate.
+Verification of the specific Alliance/Mahon logo permission remains open.
 
 ## License
 

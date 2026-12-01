@@ -1,6 +1,6 @@
 # Build from source
 
-With the requirements installed, run `python finder/hotspots_finder_gui_v8_final.py` from this checkout, or pass the absolute script path from another directory. For direct test discovery, add the checkout and its `finder/` directory to `PYTHONPATH`.
+Run the following commands from the repository root. With the requirements installed, run `python finder/hotspots_finder_gui_v8_final.py` from this checkout, or pass the absolute script path from another directory. For direct test discovery, add the checkout and its `finder/` directory to `PYTHONPATH`.
 
 These steps are for developers and release maintainers.
 

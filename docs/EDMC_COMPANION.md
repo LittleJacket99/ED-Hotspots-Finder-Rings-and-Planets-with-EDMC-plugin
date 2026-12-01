@@ -1,63 +1,84 @@
-# EDMC Companion - v1.0.6
+# EDMC companion — Alliance Community Deposits
 
-The main EDMC panel is **Alliance Community Deposits**. EDMC 6.1.2 shows **EDHF_Alliance_Community_Deposits v. 1.0.6** in Settings > Plugins. EDMC adds the hook name in parentheses when it differs from the folder name.
+The companion brings the shared planetary deposit database into EDMarketConnector. It appears as **Alliance Community Deposits** in the main panel and as **EDHF_Alliance_Community_Deposits** in Settings > Plugins.
 
-Choose either the per-user Windows setup or the manual ZIP. Both deploy the same companion payload. The portable Finder EXE is a separate download.
+Access requires a valid API key issued to a verified Edmund Mahon pledged CMDR. The desktop Finder is a separate, optional application.
 
-The latest stable downloads are in the [v1.0.6 Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6): [corrected Windows setup](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe) or [manual ZIP](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-v1.0.6.zip). Compare the chosen package against [SHA256.txt](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/SHA256.txt). The [v1.0.6 notes](RELEASE_v1.0.6.md#final-artifacts) list the current verified checksums and identify the superseded Setup separately.
+## Downloads
 
-## Upgrade from v1.0.5
+| Package | Use |
+| --- | --- |
+| [Windows Setup EXE](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe) | Recommended: automatic installation and upgrade |
+| [Manual ZIP](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-v1.0.6.zip) | Alternative: manual installation |
 
-**Manual ZIP upgrade:** follow these steps when replacing the companion yourself. The Windows setup automates the replacement as described below; it does not retain a rollback copy after a successful installation.
-
-1. Find the active plugin directory in EDMC Settings > Plugins, then close EDMC and Finder. Use the configured directory if it differs from the default.
-2. Extract **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip** to a staging directory outside the active plugin directory. Verify that **EDHF_Alliance_Community_Deposits/load.py** is present.
-3. Move **EDHF_Community_Navigator** to a code backup directory outside the active plugin directory. If both companion folders already exist, resolve the duplicate before restarting EDMC.
-4. Move the prepared **EDHF_Alliance_Community_Deposits** folder into the active plugin directory. Confirm it is the only copy of this companion, then restart EDMC. For a clean install, skip the old-folder backup.
-5. To roll back, close EDMC, move the new folder out of the active plugin directory, and restore the backup under its original folder name before restarting.
-
-Preserve EDMC settings, Windows credentials, %APPDATA%\HotspotsFinder (including Sync state and Pending reports), and the adjacent RhinoSpotter plugin. Manual ZIP backups are under your control; Setup does not remove them.
+Choose **one** package. Both contain the same companion. Verify downloads against [SHA256.txt](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/SHA256.txt).
 
 ## Install with the Windows setup
 
-Run **Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe** as the Windows user who runs EDMC. Confirm the plugin directory shown by Setup. It checks the EDMC TOML configuration first and consults the legacy registry when the TOML is absent. If detection cannot establish a reliable destination, verify it in the wizard. The suggested default is %LOCALAPPDATA%\EDMarketConnector\plugins. Custom paths on local drives are supported. Close EDMC completely, including its tray icon, before proceeding.
+1. Close EDMC completely, including its tray icon.
+2. Run the Setup as the Windows user who runs EDMC.
+3. Confirm the active plugin directory shown by the installer. If it differs from EDMC Settings > Plugins, select the correct directory.
+4. Complete installation and restart EDMC.
 
-For a recognised v1.0.5 or v1.0.6 installation, Setup performs the replacement automatically. You do not need to extract the ZIP or manually move, rename or delete the previous companion folder. The manual steps above apply only when you choose ZIP installation. Unrecognised or unsafe destinations still require review rather than automatic deletion.
+The installer automatically replaces recognised previous v1.0.5/v1.0.6 copies. No manual moving, renaming or deletion is necessary. Settings, credentials and Sync state are preserved.
 
-Setup stages the payload and temporarily moves recognised previous companion folders to a fresh **EDHF-companion-backup** workspace beside the plugin directory. Once the new companion is activated, Setup deletes that workspace and the backups it created. It does not enumerate or remove pre-existing backups or unrelated folders, and it does not change settings, Windows credentials, fingerprints or Pending state.
+The temporary recovery backup is deleted after successful activation. If replacement fails, Setup attempts to restore the previous installation. If recovery or cleanup fails, follow the installer message identifying the affected files. Do not remove recovery files before resolving the failure. Unrecognised or unsafe destinations are blocked for review.
 
-A failed replacement restores moved folders using the existing rollback mechanism. If rollback cannot restore every folder, the workspace is retained and the error identifies its location. Keep EDMC closed and review that backup before recovery. If Windows prevents cleanup after successful activation, Setup reports the temporary files it could not remove; the new companion stays installed. An interrupted process may also require manual review of its workspace.
+## Manual ZIP installation
 
-Setup's automatic rollback protects a failed installation, not a later voluntary downgrade. To retain a manual recovery copy after success, create your own backup outside Plugins before running Setup or retain the previous release ZIP. Such pre-existing backups are left untouched.
+1. Locate your active plugin directory in EDMC Settings > Plugins. The default on Windows is `%LOCALAPPDATA%\EDMarketConnector\plugins`.
+2. Close EDMC and Finder.
+3. Extract the ZIP outside the active plugin directory.
+4. Move any existing companion folder (`EDHF_Community_Navigator` or `EDHF_Alliance_Community_Deposits`) outside Plugins before copying the new `EDHF_Alliance_Community_Deposits` folder into it.
+5. Check that the new folder contains `load.py` and restart EDMC.
 
-To switch from setup to ZIP, close EDMC, move the installed companion folder to a backup outside the plugin directory and place the verified ZIP folder in its place. Setup deploys only the companion folder. To remove it, move that folder out of the active plugin directory with EDMC closed. Setup has no registered uninstaller, so a manual ZIP upgrade can replace the setup files without leaving a stale uninstall entry.
+Keep only one active companion copy. Preserve your EDMC settings, Windows credentials, `%APPDATA%\HotspotsFinder` and the separate RhinoSpotter plugin.
 
-## Build the packages locally
+## Upgrade from v1.0.5
 
-Run **scripts/build_companion_release.ps1** for the ZIP or pass **-IncludeInstaller** for both packages. Install Inno Setup 7 using the official download page and pass **-IsccPath** if the compiler is outside the standard directories. The **-OutputDirectory** option supports isolated verification. Both formats use the manifest's 20 modules plus README and LICENSE from the same staging directory. Verify the hashes in SHA256.txt before installing.
+Use the Windows Setup for automatic replacement, or follow the manual ZIP instructions above. For a voluntary downgrade, close EDMC and replace the active companion with a previous release ZIP or your own code backup. Keep just one active copy. The Setup does not retain its temporary backup after success.
 
-[Official Inno Setup downloads](https://jrsoftware.org/isdl.php)
+To uninstall, close EDMC and remove the companion folder from its active Plugins directory. Setup has no registered uninstaller.
+
+## Configuration
+
+Use **Configure Community API Keys** to save your Commander-specific API key. Keys are masked and stored in Windows Credential Manager, shared with Finder. Read permits browsing and tracking; Write permits contributions and Status Reports.
+
+Install [RhinoSpotter](RHINOSPOTTER.md) separately if you want to contribute bookmarks. It is not required for browsing, tracking or direct Status Reports.
 
 ## Commands and credentials
 
-- Sync Bookmarks reads RhinoSpotter's public API and asks for confirmation. Scan System loads authenticated pages; Open Deposits reopens the cached system; Refresh Deposits refreshes stale data.
-- System Deposits contains the compact community table and Status Report/Start Tracking below it. Amount, update columns and lower details panel are absent. Rigs and Density display the canonical values returned by the service; the table does not edit them.
-- Configure Community API Keys uses masked input and Windows Credential Manager. Read permits browsing/tracking; Write permits Sync and direct events. Permissions refresh on key changes without restarting, and stale asynchronous responses cannot grant old permissions.
-- Start Tracking uses canonical target coordinates and a finite positive live radius or canonical fallback. Travel/approach guidance, heading and altitude-aware calculations are retained.
-- The small title arrows move the whole section, preserving internal widget order. Their preference survives restart. Host geometry is checked before moving; limits/busy/unsupported layouts disable the arrows.
+| Command | Purpose |
+| --- | --- |
+| **Sync Bookmarks** | Preview and contribute new or changed RhinoSpotter bookmarks. |
+| **Scan System** | Search the shared database for deposits in your current system. |
+| **Open Deposits / Refresh Deposits** | Reopen cached results or refresh them when available. |
+| **Status Report** | Confirm a deposit as Active or Depleted. |
+| **Start Tracking** | Navigate to a selected deposit using the compact HUD. |
+| **Open Finder** | Launch the configured desktop EXE. |
+
+Use the title arrows to move the companion panel within EDMC. Its position is remembered.
+
+<p align="center"><img src="images/edmc-plugin-panel.png" width="400" alt="EDMC companion panel"></p>
+
+<p align="center"><img src="images/edmc-plugin-results.png" width="500" alt="System Deposits (coordinates redacted)"></p>
+
+<p align="center"><img src="images/edmc-plugin-tracker.png" width="200" alt="Navigation HUD"></p>
 
 ## Status Report
 
-Select a canonical community deposit and choose Report Active or Report Depleted. Both options remain available for deliberate confirmations. Confirm the named deposit/state before sending; Cancel sends nothing. A valid Write key is required, but no RhinoSpotter bookmark is required. The Worker derives Commander from the key and records UTC database time.
+Select a deposit and choose **Report Active** or **Report Depleted**, then confirm the selected deposit and state. A RhinoSpotter bookmark is not required. Report only the state you have actually observed.
 
-A new confirmed click creates a new UUID/event, even for the same state. A technical retry reuses the original UUID. On an uncertain receipt the GUI shows **Status Report not confirmed. Use Status Report → Retry pending Status Report.** The operation survives restart; its menu entry disappears after a valid success receipt. No optimistic update or automatic retry queue is used. HTTP 429 waiting and credential errors remain explicit.
+If confirmation is uncertain, use **Status Report → Retry pending Status Report**. This retries the same operation rather than creating a duplicate. Pending operations survive restart. See [troubleshooting](SYNC_TROUBLESHOOTING.md#status-report).
 
 ## Sync and shared state
 
-Bookmark requests contain at most five reports. Synced is confirmed/previously confirmed unchanged; Skipped is a definite source/validation rejection; Pending is recoverable or uncertain. Bookmark recovery uses Sync Bookmarks; direct-event recovery uses the Status Report menu. Failed source versions are not silently counted as successful. Sync Pending shows a concise reason where available. See [Sync troubleshooting](SYNC_TROUBLESHOOTING.md). Source timestamps and stable identity are preserved, including RhinoSpotter 6.6.0 nullable updated_at.
+Preview and confirm contributions. The summary distinguishes **Synced**, **Skipped** and **Pending** records. Unchanged confirmed bookmarks are not resent. A local Active bookmark does not automatically reactivate a shared deposit.
 
-Individual snapshots never substitute for direct Active observations. The Worker preserves legacy baseline and monotonic verified depletion separately, resolving shared Active/Depleted with valid depletion times and explicit recorded_at events. Neither Sync time nor updated_at alone ranks shared observations. There is no automatic regeneration. Status uses calendar-day UTC age for precise dates and the original date for partial historical references.
+See [Community Deposits](COMMUNITY_DEPOSITS.md), [RhinoSpotter integration](RHINOSPOTTER.md) and [Sync troubleshooting](SYNC_TROUBLESHOOTING.md).
 
 ## Update channel
 
-Automatic checks use the latest stable GitHub release. EDMC identifies companion updates from the versioned ZIP asset name.
+The companion checks the latest stable GitHub release using the versioned ZIP asset. See the [companion changelog](COMPANION_RELEASE_NOTES.md) and [build guide](BUILD_FROM_SOURCE.md).
+
+[Back to README](../README.md)

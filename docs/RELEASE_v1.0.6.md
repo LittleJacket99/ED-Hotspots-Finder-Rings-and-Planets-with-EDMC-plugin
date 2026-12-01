@@ -48,7 +48,7 @@ The final Finder EXE was built by the official Windows BAT from application revi
 
 The replacement Setup corresponds to installer revision **157613a6beae8dfab539747ac53cd746479d4c33**. It was compiled with Inno Setup 7.1.1 and promoted from the exact tested candidate without recompilation. All six native isolated scenarios passed: clean installation, v1.0.5 upgrade, repeated v1.0.6 reinstall, both recognised folders, replacement failure with complete rollback, and forced rollback failure preserving recovery files. Successful installations left no new backup/workspace; pre-existing backups and synthetic settings, credential state, fingerprints and Pending data were preserved. The real Windows Credential Manager was not used. All 18 packaging tests passed. These checks were not repeated during promotion.
 
-The companion's 22-file payload is identical to the current sources, and the tested installed Setup payload matches the unchanged ZIP byte for byte. Documentation-only revisions do not change these artifact checksums.
+The companion's 22-file payload is identical to the packaged release sources, and the tested installed Setup payload matches the unchanged ZIP byte for byte. Documentation-only revisions do not change these artifact checksums.
 
 ## Final artifacts
 
@@ -68,11 +68,12 @@ The replacement release's **SHA256.txt** contains:
 b86b2b291f81e16d83b6f414e06aac908b786f4f222b7f7038f3bce0b1b3b7af  Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe
 ```
 
-For provenance only, the superseded Setup from the withdrawn release was **2,224,240 bytes**, SHA256 `92cb19f761c7a8de6eded51170df257aeeb9831128a49667d075848007f61ab4`. It retained backups after success and is not the replacement installer. That older binary and its original checksum file are preserved locally.
+For provenance only, the superseded Setup from the withdrawn release was **2,224,240 bytes**, SHA256 `92cb19f761c7a8de6eded51170df257aeeb9831128a49667d075848007f61ab4`. It retained backups after success and is not the replacement installer. The old checksum is retained here for historical reference.
 
-## Publication checks
+## Publication verification
 
-- Confirm the applicable Frontier permission for the Alliance/Mahon logo and any other Frontier assets used by the Finder. The requested attribution matches the Finder credits and README. The official media rules page previously returned HTTP 403, so asset permission remains unverified.
-- Verify the final portable EXE, installer and ZIP, including payload parity, checksums and the supported EDMC destination detection paths.
-- Approve the final source change, then publish the reviewed v1.0.6 revision and upload the three exact assets plus SHA256.txt. Verify asset names and hashes after upload. Retain the stable v1.0.5 files and history.
+- Stable v1.0.6 republished with the corrected Setup; the tag points to `f54f73826f49e3297c5433902686ca907d92b7f9`.
+- All four public assets were downloaded and their sizes and checksums verified against the approved originals.
+- Finder and EDMC v1.0.5 detected the v1.0.6 update; v1.0.6 did not report a false update.
+- Previous releases and their checksums remain available.
 

@@ -1,9 +1,23 @@
 # Install the Windows Finder
 
-v1.0.6 is the latest available stable release. Download [ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe) and [SHA256.txt](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/SHA256.txt). See the [v1.0.6 artifact record](RELEASE_v1.0.6.md#final-artifacts) for the current verified hashes. The corrected companion Setup does not change the Finder EXE.
+The Finder is a portable Windows application. No installer or separate Python installation is required.
 
-Download the versioned **ED-Hotspots-Finder-Rings-and-Planets** EXE and compare its SHA256 with the release's **SHA256.txt** using `Get-FileHash -Algorithm SHA256`. Run the portable EXE from a folder you control. It includes its Python runtime. Keep the previous executable if you want to switch back and preserve your Finder settings under `%APPDATA%\HotspotsFinder`.
+## Installation
 
-The Finder is portable: it needs no setup or separate Python installation. The EDMC companion is optional and installed separately. Choose either **Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe** or **Hotspots-Finder-EDMC-Plugin-v1.0.6.zip**; these are alternative ways to install the same companion, not installers for Finder. If you use the companion's Open Finder command, update its configured path to the new Finder EXE.
+1. Download the [Finder EXE](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe) from the [latest stable release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6).
+2. Save it in a folder of your choice and run it.
+3. Enter systems or use System Filters, select the desired search categories, and click **SCAN**.
 
-See the [EDMC installation guide](EDMC_COMPANION.md), [release notes](RELEASE_v1.0.6.md) and [privacy policy](PRIVACY.md).
+To verify the download, compare the result of `Get-FileHash -Algorithm SHA256 <path-to-exe>` with [SHA256.txt](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/SHA256.txt).
+
+## Updating
+
+Close the Finder and replace the old EXE with the new one. Your settings remain in `%APPDATA%\HotspotsFinder`. If you use **Open Finder** in EDMC, update the configured EXE path if necessary.
+
+## Optional integrations
+
+- [EDMC companion](EDMC_COMPANION.md): installed separately using either the Setup EXE or ZIP.
+- [Alliance Community Deposits](COMMUNITY_DEPOSITS.md): shared deposit searches require an authorised API key and verified Mahon pledge.
+- [RhinoSpotter](RHINOSPOTTER.md): optional for contributing bookmarks.
+
+[Release notes](RELEASE_v1.0.6.md) · [Privacy policy](PRIVACY.md) · [Back to README](../README.md)
