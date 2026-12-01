@@ -6,14 +6,14 @@
 
 
 <p align="center">
-  <a href="docs/RELEASE_v1.0.6.md">v1.0.6 (temporarily withdrawn)</a>
+  <a href="https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6">v1.0.6 stable</a>
   ·
   <a href="docs/RELEASE_v1.0.6.md">v1.0.6 release notes</a>
   ·
   <a href="RELEASE_NOTES.md">Changelog</a>
 </p>
 
-The **v1.0.6 Release remains temporarily withdrawn**. The corrected Setup and consolidated replacement artifacts are approved locally and await republication. **v1.0.5** is the latest available stable release. The v1.0.6 links below will become available again after republication; its existing tag is unchanged. See the [release notes](docs/RELEASE_v1.0.6.md) for package status, the new Setup checksum and the upgrade from v1.0.5. [Previous releases and their published checksums](RELEASE_NOTES.md) remain available.
+**v1.0.6** is the latest available stable release, including the corrected EDMC Setup. See the [release notes](docs/RELEASE_v1.0.6.md) for the packages, verified checksums and the upgrade from v1.0.5. [Previous releases and their published checksums](RELEASE_NOTES.md) remain available.
 
 This project includes two connected tools for **Elite Dangerous**:
 
@@ -189,7 +189,7 @@ Use the [Finder installation guide](docs/FINDER_INSTALLATION.md) for the portabl
 
 Follow the [EDMC migration guide](docs/EDMC_COMPANION.md#upgrade-from-v105) before installing v1.0.6 from either companion package. Install the Finder EXE separately and update the configured Open Finder path if needed.
 
-Both tools use the same [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6), currently withdrawn. The links below are retained for republication; see the [package status and previous checksums](docs/RELEASE_v1.0.6.md#final-artifacts) before downloading:
+Both tools use the same [v1.0.6 GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6). See the [package list and current checksums](docs/RELEASE_v1.0.6.md#final-artifacts) and choose the downloads you need:
 
 | Download | Purpose |
 | --- | --- |

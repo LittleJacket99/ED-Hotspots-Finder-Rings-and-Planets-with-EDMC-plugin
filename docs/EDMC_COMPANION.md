@@ -4,7 +4,7 @@ The main EDMC panel is **Alliance Community Deposits**. EDMC 6.1.2 shows **EDHF_
 
 Choose either the per-user Windows setup or the manual ZIP. Both deploy the same companion payload. The portable Finder EXE is a separate download.
 
-The v1.0.6 Release remains temporarily withdrawn. The corrected Setup and consolidated replacement artifacts are approved locally; its [Release page](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) and download links remain unavailable until republication. Compare the chosen package against the replacement release's SHA256.txt. The [v1.0.6 notes](RELEASE_v1.0.6.md#final-artifacts) list the new approved checksums and identify the superseded Setup separately.
+The latest stable downloads are in the [v1.0.6 Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6): [corrected Windows setup](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe) or [manual ZIP](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-v1.0.6.zip). Compare the chosen package against [SHA256.txt](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/SHA256.txt). The [v1.0.6 notes](RELEASE_v1.0.6.md#final-artifacts) list the current verified checksums and identify the superseded Setup separately.
 
 ## Upgrade from v1.0.5
 

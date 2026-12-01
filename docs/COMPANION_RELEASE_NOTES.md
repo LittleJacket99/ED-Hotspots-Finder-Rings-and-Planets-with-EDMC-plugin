@@ -4,7 +4,7 @@ In v1.0.6 the main EDMarketConnector panel is **Alliance Community Deposits**. S
 
 ## v1.0.6
 
-The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) remains temporarily withdrawn. The corrected Setup and consolidated artifacts are approved locally and await republication. The ZIP and Windows setup remain alternative installation methods.
+The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) is the latest available stable release and includes the corrected Setup. The ZIP and Windows setup remain alternative installation methods.
 
 - Renamed the package from EDHF_Community_Navigator to EDHF_Alliance_Community_Deposits while preserving credential targets, EDMC preferences, shared fingerprints/cache, mutex and Status Report Pending UUIDs.
 - Added a per-user Windows setup alongside the manual ZIP. Both contain the same 20 modules plus README and LICENSE. The portable Finder is a separate application. Follow the [migration guide](EDMC_COMPANION.md#upgrade-from-v105) to keep one active companion. ZIP upgrades retain user-managed backups outside Plugins; Setup removes its own temporary backup/workspace after successful activation and preserves recovery files if rollback fails. Existing backups are never cleaned by Setup.

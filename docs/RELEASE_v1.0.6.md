@@ -1,6 +1,6 @@
-# v1.0.6 release (temporarily withdrawn)
+# v1.0.6 stable release
 
-The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) remains withdrawn. The corrected Setup is tested and approved locally; the consolidated replacement assets await republication. v1.0.5 is the latest available stable release. The existing v1.0.6 tag is unchanged. Previous release notes and checksums remain available in the [changelog](../RELEASE_NOTES.md).
+The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) is the latest available stable release and includes the corrected Setup. The release tag points to revision **f54f73826f49e3297c5433902686ca907d92b7f9**. Previous release notes and checksums remain available in the [changelog](../RELEASE_NOTES.md).
 
 ## Finder
 
@@ -52,7 +52,7 @@ The companion's 22-file payload is identical to the current sources, and the tes
 
 ## Final artifacts
 
-The table and checksums below identify the approved consolidated replacement artifacts. Finder and ZIP are unchanged; Setup is the corrected, already-tested installer. The Finder is portable; the companion ZIP and setup are alternative installation methods. Downloads remain unavailable until the Release is republished.
+The table and checksums below identify the published artifacts. Finder and ZIP are unchanged; Setup is the corrected, already-tested installer. The Finder is portable; the companion ZIP and setup are alternative installation methods. All four downloads are available from the [v1.0.6 Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6).
 
 | File | Size (bytes) |
 | --- | ---: |
