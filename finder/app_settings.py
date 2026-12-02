@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Persistent settings for ED Hotspots Finder - Rings & Planets.
+r"""Persistent settings for ED Hotspots Finder - Rings & Planets.
 
 The v8 settings live under a dedicated key inside the existing
 %APPDATA%\HotspotsFinder\config.json file so older configuration values are

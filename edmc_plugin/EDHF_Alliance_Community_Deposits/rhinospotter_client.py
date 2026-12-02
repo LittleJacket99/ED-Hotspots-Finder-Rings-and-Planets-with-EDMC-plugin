@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import os
 import json
 import sys
@@ -12,6 +11,14 @@ from typing import Any
 from .api_credentials import credential_configured, get_api_key
 from .batch_protocol import validate_batch_request, validate_batch_response, record_sync_failure, initialize_outcomes, cache_outcomes, transport_failure
 from .sync_state_lock import sync_state_mutex
+from .rhinospotter_source import (
+    api_record as _api_record,
+    clean_text as _clean_text,
+    load_database,
+    normalize_record,
+    prepare_records,
+    validate_record,
+)
 from .sync_plan import (
     apply_credential_availability,
     build_sync_plan,
@@ -41,18 +48,11 @@ class RhinoSpotterNotInstalled(RhinoSpotterError):
     """Raised when a compatible RhinoSpotter EDMC plugin is unavailable."""
 
 
-def _clean_text(value: Any) -> str | None:
-    if value is None:
-        return None
-    value = str(value).strip()
-    return value or None
-
-
-def _state_source_key(path: Path) -> str:
+def _state_source_key(path: Path, source_type: str = "rs_api") -> str:
     normalised = os.path.normcase(
         os.path.abspath(str(path.expanduser()))
     )
-    return f"rs_api:{normalised}"
+    return f"{source_type}:{normalised}"
 
 
 def _load_sync_state() -> dict[str, Any]:
@@ -78,16 +78,16 @@ def _load_sync_state() -> dict[str, Any]:
     return state
 
 
-def _get_sync_state_entry(path: Path) -> dict[str, Any]:
+def _get_sync_state_entry(path: Path, source_type: str = "rs_api") -> dict[str, Any]:
     state = _load_sync_state()
-    entry = state["sources"].get(_state_source_key(path), {})
+    entry = state["sources"].get(_state_source_key(path, source_type), {})
     return dict(entry) if isinstance(entry, dict) else {}
 
 
-def _save_sync_state_entry(path: Path, entry: dict[str, Any]) -> None:
+def _save_sync_state_entry(path: Path, entry: dict[str, Any], source_type: str = "rs_api") -> None:
     with sync_state_mutex():
         state = _load_sync_state_unlocked()
-        state["sources"][_state_source_key(path)] = dict(entry)
+        state["sources"][_state_source_key(path, source_type)] = dict(entry)
         SYNC_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
         temp_path = SYNC_STATE_PATH.with_suffix(".json.tmp")
         temp_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -131,10 +131,7 @@ def resolve_rs_api(plugin_dir: str | Path) -> Path:
     plugin_dir = Path(plugin_dir).resolve()
     path = plugin_dir.parent / "RhinoSpotter" / "rs_api.py"
     if not path.is_file():
-        raise RhinoSpotterNotInstalled(
-            "RhinoSpotter not found. Install or update RhinoSpotter 5.1+ "
-            "as an EDMC plugin, then restart EDMC."
-        )
+        raise RhinoSpotterNotInstalled(f"RhinoSpotter API not found: {path}")
     return path
 
 
@@ -169,126 +166,12 @@ def _load_rs_api(path: Path) -> ModuleType:
     return module
 
 
-def _report_id(record: dict[str, Any]) -> str:
-    identity = {
-        "source": "rhinospotter",
-        "source_record_id": record.get("source_record_id"),
-        "commander": _clean_text(record.get("commander")),
-        "system": _clean_text(record.get("system")),
-        "planet_name": _clean_text(record.get("planet_name")),
-        "latitude": record.get("latitude"),
-        "longitude": record.get("longitude"),
-        "marked_at": _clean_text(record.get("marked_at")),
-    }
-
-    canonical = json.dumps(
-        identity,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    )
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    return f"rhino-{digest}"
-
-
-def _api_record(mark: dict[str, Any]) -> dict[str, Any]:
-    record = {
-        "source_record_id": mark.get("id"),
-        "commander": mark.get("commander"),
-        "system": mark.get("system"),
-        "planet_name": mark.get("body"),
-        "location_index": mark.get("location"),
-        "latitude": mark.get("latitude"),
-        "longitude": mark.get("longitude"),
-        "planet_radius": mark.get("planet_radius"),
-        "commodity": mark.get("material"),
-        "rigs": mark.get("rigs"),
-        "amount": mark.get("amount"),
-        "density": mark.get("density"),
-        "heading": mark.get("heading"),
-        "marked_at": mark.get("marked_at"),
-        "updated_at": mark.get("updated_at"),
-        "system_address": mark.get("system_address"),
-        "body_id": mark.get("body_id"),
-    }
-    if "depleted_at" in mark:
-        record["depleted_at"] = mark["depleted_at"]
-    return record
-
-
-def _body_key(record: dict[str, Any]) -> tuple[str, str] | None:
-    system = _clean_text(record.get("system"))
-    body = _clean_text(record.get("planet_name"))
-    if not system or not body:
-        return None
-    return system.casefold(), body.casefold()
-
-
-def _propagate_planet_radii(records: list[dict[str, Any]]) -> tuple[int, int]:
-    known: dict[tuple[str, str], Any] = {}
-    for record in records:
-        key = _body_key(record)
-        radius = record.get("planet_radius")
-        if key is not None and radius not in (None, ""):
-            known.setdefault(key, radius)
-
-    inferred = 0
-    missing = 0
-    for record in records:
-        if record.get("planet_radius") not in (None, ""):
-            continue
-        key = _body_key(record)
-        radius = known.get(key) if key is not None else None
-        if radius is None:
-            missing += 1
-        else:
-            record["planet_radius"] = radius
-            inferred += 1
-
-    return inferred, missing
-
-
 def _normalise_record(record: dict[str, Any]) -> dict[str, Any]:
-    required = ("system", "planet_name", "latitude", "longitude", "commodity")
-    missing = [
-        key for key in required
-        if record.get(key) is None or record.get(key) == ""
-    ]
-    if missing:
-        raise RhinoSpotterError(
-            "RhinoSpotter bookmark is missing required fields: "
-            + ", ".join(missing)
-        )
-
-    payload = {
-        "report_id": _report_id(record),
-        "source": "rhinospotter",
-        "source_record_id": record.get("source_record_id"),
-        "commander": _clean_text(record.get("commander")),
-        "system": _clean_text(record.get("system")),
-        "planet_name": _clean_text(record.get("planet_name")),
-        "location_index": record.get("location_index"),
-        "latitude": record.get("latitude"),
-        "longitude": record.get("longitude"),
-        "planet_radius": record.get("planet_radius"),
-        "commodity": _clean_text(record.get("commodity")),
-        "rigs": record.get("rigs"),
-        "amount": _clean_text(record.get("amount")),
-        "density": _clean_text(record.get("density")),
-        "heading": record.get("heading"),
-        "marked_at": _clean_text(record.get("marked_at")),
-        "updated_at": _clean_text(record.get("updated_at")),
-        "system_address": record.get("system_address"),
-        "body_id": record.get("body_id"),
-    }
-
-    if "depleted_at" in record:
-        payload["depleted_at"] = _clean_text(record.get("depleted_at"))
-
-    return {
-        key: value for key, value in payload.items()
-        if value is not None or key == "depleted_at" and key in payload
-    }
+    try:
+        validate_record(record, "RhinoSpotter bookmark")
+    except ValueError as exc:
+        raise RhinoSpotterError(str(exc)) from exc
+    return normalize_record(record)
 
 
 def load_bookmarks(
@@ -316,20 +199,10 @@ def load_bookmarks(
             "RhinoSpotter API returned an unexpected bookmarks value."
         )
 
-    raw_records = [
-        _api_record(mark)
-        for mark in bookmarks
-        if isinstance(mark, dict)
-    ]
-    inferred, missing_radius = _propagate_planet_radii(raw_records)
-
-    records: list[dict[str, Any]] = []
-    errors = 0
-    for record in raw_records:
-        try:
-            records.append(_normalise_record(record))
-        except RhinoSpotterError:
-            errors += 1
+    records, errors, inferred, missing_radius = prepare_records(
+        (f"rs_api bookmark #{index}", _api_record(mark))
+        for index, mark in enumerate(bookmarks, start=1)
+    )
 
     revision_after = _api_revision(module)
 
@@ -365,19 +238,31 @@ def sync_bookmarks(
 def _read_sync_inputs(
     plugin_dir: str | Path, commander: str, *, check_credentials: bool = False
 ):
-    path = resolve_rs_api(plugin_dir)
-    module = _load_rs_api(path)
-    revision_before = _api_revision(module)
-    loaded = load_bookmarks(
-        plugin_dir, path=path, module=module, revision_before=revision_before
-    )
-    state = _get_sync_state_entry(path)
+    try:
+        path = resolve_rs_api(plugin_dir)
+    except RhinoSpotterNotInstalled:
+        local_app_data = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+        path = (local_app_data / "RhinoSpotter" / "db" / "rhinospotter.db").resolve()
+        if not path.is_file():
+            raise RhinoSpotterNotInstalled(
+                "RhinoSpotter source not found. Check the EDMC plugin or the local RhinoSpotter database."
+            ) from None
+        source_type = "sqlite"
+        try:
+            loaded = load_database(path)
+        except RuntimeError as exc:
+            raise RhinoSpotterError(str(exc)) from exc
+    else:
+        source_type = "rs_api"
+        loaded = load_bookmarks(plugin_dir, path=path)
+
+    state = _get_sync_state_entry(path, source_type)
     previous = state.get("fingerprints", {})
     if not isinstance(previous, dict):
         previous = {}
     plan = build_sync_plan(
         records=loaded["records"], previous_fingerprints=previous,
-        loaded=loaded, source_type="rs_api", source_path=str(path),
+        loaded=loaded, source_type=source_type, source_path=str(path),
         state_entry=state, commander=commander,
     )
     if check_credentials:
@@ -418,6 +303,7 @@ def confirm_sync(
 
 def _execute_sync_plan(path, loaded, state, plan, commander):
     expected_commander = (commander or "").strip().lower()
+    source_type = plan["source_type"]
 
     # RhinoSpotter 5.5.1 revision() can miss edits to arbitrary rows because
     # its current aggregate revision is not a complete content hash. Always
@@ -440,11 +326,11 @@ def _execute_sync_plan(path, loaded, state, plan, commander):
         "read_errors": loaded["read_errors"],
         "radius_inferred": loaded["radius_inferred"],
         "radius_missing": loaded["radius_missing"],
-        "api_version": loaded["api_version"],
-        "api_schema": loaded["api_schema"],
+        "api_version": loaded.get("api_version", ""),
+        "api_schema": loaded.get("api_schema"),
         "revision": loaded.get("revision"),
         "revision_unchanged": bool(
-            state.get("complete")
+            source_type == "rs_api" and state.get("complete")
             and state.get("revision") == loaded.get("revision")
         ),
         "records_sent": 0,
@@ -550,13 +436,16 @@ def _execute_sync_plan(path, loaded, state, plan, commander):
 
     summary["changed_systems"] = sorted(changed_systems, key=str.casefold)
 
-    complete = not summary["pending_reports"] and not loaded["read_errors"] and not plan["commander_mismatches"] and bool(
-        loaded.get("revision_stable")
+    complete = (
+        not summary["pending_reports"]
+        and not loaded["read_errors"]
+        and not plan["commander_mismatches"]
+        and (source_type != "rs_api" or bool(loaded.get("revision_stable")))
     )
 
     try:
         with sync_state_mutex():
-            latest = _get_sync_state_entry(path)
+            latest = _get_sync_state_entry(path, source_type)
             saved_fingerprints, saved_depletion_states, saved_rejections = cache_outcomes(latest, plan, successful_keys, summary)
             state_entry = {
                 "complete": complete,
@@ -570,7 +459,7 @@ def _execute_sync_plan(path, loaded, state, plan, commander):
                 "depletion_states": saved_depletion_states,
                 "rejections": saved_rejections,
             }
-            _save_sync_state_entry(path, state_entry)
+            _save_sync_state_entry(path, state_entry, source_type=source_type)
     except OSError as exc:
         summary["state_error"] = str(exc)
     else:

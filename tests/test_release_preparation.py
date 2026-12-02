@@ -92,7 +92,7 @@ class PackagingSourceTests(unittest.TestCase):
     def test_exact_source_inventory_and_compile_without_emitting_files(self):
         self.assertEqual(self.manifest["version"], VERSION)
         self.assertEqual(len(self.manifest["finder_sources"]), 24)
-        self.assertEqual(len(self.manifest["plugin_sources"]), 20)
+        self.assertEqual(len(self.manifest["plugin_sources"]), 21)
         self.assertEqual(set(self.manifest["finder_sources"]), {p.relative_to(ROOT).as_posix() for p in (ROOT / "finder").glob("*.py")})
         self.assertEqual(set(self.manifest["plugin_sources"]), {p.name for p in self.plugin.glob("*.py")})
         for base, field in ((ROOT, "finder_sources"), (self.plugin, "plugin_sources")):

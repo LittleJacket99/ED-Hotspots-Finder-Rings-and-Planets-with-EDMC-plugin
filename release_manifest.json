@@ -15,12 +15,12 @@
   "finder_shared_sources": [
     "api_credentials.py", "batch_protocol.py", "community_api.py", "dialog_layout.py",
     "edmc_sync_dialog.py", "message_label.py", "pagination.py", "shared_state.py",
-    "sync_plan.py", "sync_preview_dialog.py", "sync_state_lock.py"
+    "rhinospotter_source.py", "sync_plan.py", "sync_preview_dialog.py", "sync_state_lock.py"
   ],
   "plugin_sources": [
     "__init__.py", "api_credentials.py", "batch_protocol.py", "community_api.py",
     "dialog_layout.py", "edmc_sync_dialog.py", "load.py", "message_label.py",
-    "deposit_tracker.py", "pagination.py", "results_window.py", "rhinospotter_client.py",
+    "deposit_tracker.py", "pagination.py", "results_window.py", "rhinospotter_client.py", "rhinospotter_source.py",
     "section_order.py", "shared_state.py", "status_report_dialog.py", "status_reports.py",
     "sync_plan.py", "sync_preview_dialog.py", "sync_state_lock.py", "update_checker.py"
   ],

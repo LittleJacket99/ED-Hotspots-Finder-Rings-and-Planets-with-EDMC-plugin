@@ -20,7 +20,7 @@ def skipped_messages(plan):
         counts["OTHER"] += missing
     remedies = {
         "STALE_UPDATE": "edit or re-mark in RhinoSpotter to retry.",
-        "ACTIVE_TRANSITION_UNVERIFIABLE": "Active transition has no verifiable date; use Report Active only after checking the deposit.",
+        "ACTIVE_TRANSITION_UNVERIFIABLE": "Active transition has no verifiable new observation. Use Report Active only after checking the deposit.",
         "INVALID_REPORT": "correct the source data before syncing again.",
         "COMMANDER_MISMATCH": "select the matching Commander profile before syncing again.",
     }

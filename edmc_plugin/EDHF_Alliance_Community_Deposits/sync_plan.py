@@ -6,6 +6,7 @@ import hashlib
 import importlib.machinery
 import importlib.util
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -64,6 +65,44 @@ def _digest(value: Any) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _source_timestamp(value):
+    if not isinstance(value, str):
+        return None
+    if value.endswith("Z"):
+        value = value[:-1] + "+00:00"
+    try:
+        stamp = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return stamp if stamp.utcoffset() is not None else None
+
+
+def _sqlite_active_observation(record, previous_depletion, regrown):
+    """Require a dated Edit/re-mark and reject a reset-only snapshot."""
+    amount = record.get("amount")
+    if not amount or amount.casefold() == "depleted" or not isinstance(regrown, list):
+        return False
+    updated = _source_timestamp(record.get("updated_at"))
+    if updated is None:
+        return False
+    depleted = _source_timestamp(previous_depletion)
+    if depleted is None:
+        return False
+    prior = [previous_depletion]
+    if record.get("marked_at") is not None:
+        prior.append(record["marked_at"])
+    for event in regrown:
+        if not isinstance(event, dict):
+            return False
+        reset_depletion = _source_timestamp(event.get("depleted_at"))
+        # A recorded reset of this depletion makes its disappearance ambiguous,
+        # even if a later edit advanced the bookmark's generic version.
+        if reset_depletion is None or reset_depletion == depleted:
+            return False
+        prior.append(event.get("regrown_at"))
+    return all((stamp := _source_timestamp(value)) is not None and updated > stamp for value in prior)
+
+
 def build_sync_plan(
     *,
     records: list[dict[str, Any]],
@@ -89,6 +128,7 @@ def build_sync_plan(
         rejected = {}
     skipped_reports = []
     mismatches = 0
+    sqlite_regrown = loaded.get("sqlite_regrown", {})
     for record in records:
         actual = str(record.get("commander") or "").strip()
         if not actual or (expected and actual.casefold() != expected):
@@ -97,20 +137,37 @@ def build_sync_plan(
         key = record_state_key(record)
         fingerprint = record_fingerprint(record)
         current[key] = fingerprint
-        if "depleted_at" in record:
-            current_depletion_states[key] = record.get("depleted_at")
         old = previous_fingerprints.get(key)
         upload_record = dict(record)
         depletion = record.get("depleted_at", _MISSING)
         previous_depletion = previous_depletion_states.get(key, _MISSING)
-        if depletion is None and previous_depletion in (_MISSING, None):
+        sqlite_clear = (
+            source_type == "sqlite"
+            and depletion in (_MISSING, None)
+            and previous_depletion not in (_MISSING, None)
+        )
+        if sqlite_clear:
+            if not old or not _sqlite_active_observation(
+                record, previous_depletion, sqlite_regrown.get(record.get("report_id")),
+            ):
+                skipped_reports.append({
+                    "report_id": record.get("report_id"),
+                    "error_code": "ACTIVE_TRANSITION_UNVERIFIABLE",
+                })
+                continue
+            upload_record["depleted_at"] = None
+            current_depletion_states[key] = None
+        elif depletion is None and previous_depletion in (_MISSING, None):
             upload_record.pop("depleted_at", None)
+            current_depletion_states[key] = None
         elif depletion is _MISSING:
             upload_record.pop("depleted_at", None)
+        else:
+            current_depletion_states[key] = depletion
         refusal = rejected.get(key)
         if isinstance(refusal, dict) and refusal.get("fingerprint") == rejection_fingerprint(upload_record):
             skipped_reports.append({"report_id": record.get("report_id"), "error_code": refusal.get("reason", "INVALID_REPORT")})
-        elif old == fingerprint or old == _record_fingerprint(record, include_version=True):
+        elif not sqlite_clear and (old == fingerprint or old == _record_fingerprint(record, include_version=True)):
             unchanged += 1
             accepted_unchanged_keys.append(key)
             status = "Unchanged"
@@ -141,6 +198,7 @@ def build_sync_plan(
         "api_schema": loaded.get("api_schema"),
         "radius_inferred": loaded.get("radius_inferred"),
         "radius_missing": loaded.get("radius_missing"),
+        "sqlite_regrown": sqlite_regrown,
         "invalid": invalid,
         "commander_mismatches": mismatches,
         "commander": effective_commander,
