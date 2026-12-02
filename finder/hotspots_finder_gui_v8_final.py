@@ -1622,10 +1622,9 @@ class FinderV8FinalApp(_BaseFinalApp):
 def main():
     _enable_windows_dpi_awareness()
 
-    from startup_splash import close_startup_splash, show_startup_splash
+    from startup_splash import close_startup_splash, show_startup_splash, window_is_open
 
     splash = show_startup_splash()
-    app = None
 
     try:
         app = FinderV8FinalApp()
@@ -1636,13 +1635,19 @@ def main():
         settle_until = time.perf_counter() + 0.35
         while time.perf_counter() < settle_until:
             app.update_idletasks()
+            if not window_is_open(app):
+                return
             app.update()
+            if not window_is_open(app):
+                return
             if splash is not None:
                 try:
                     splash.update_idletasks()
                     splash.update()
                 except tk.TclError:
                     splash = None
+                if not window_is_open(app):
+                    return
             time.sleep(0.01)
 
         # Make the fully-built app opaque while it is still withdrawn, then
@@ -1652,21 +1657,29 @@ def main():
         except tk.TclError:
             pass
         app.update_idletasks()
+        if not window_is_open(app):
+            return
 
         close_startup_splash(splash)
         splash = None
+        if not window_is_open(app):
+            return
 
         app.deiconify()
+        if not window_is_open(app):
+            return
         app._apply_app_icon(app)
+        if not window_is_open(app):
+            return
         app.lift()
-        app.update_idletasks()
-        app.update()
-        app._restore_guard_enabled = True
-        app.after(700, app._check_for_updates_on_startup)
+        if window_is_open(app):
+            app.update()
     finally:
         close_startup_splash(splash)
 
-    if app is not None:
+    if window_is_open(app):
+        app._restore_guard_enabled = True
+        app.after(700, app._check_for_updates_on_startup)
         app.mainloop()
 
 

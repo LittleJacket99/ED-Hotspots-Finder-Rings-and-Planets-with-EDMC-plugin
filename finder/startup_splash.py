@@ -126,6 +126,11 @@ def _flush_dwm():
         pass
 
 
+def window_is_open(window):
+    # The Tcl interpreter survives root destruction, but Tk's winfo does not.
+    return bool(window.tk.call("info", "commands", window._w))
+
+
 def _install_staged_main_deiconify():
     """Complete the next Tk root's first paint while DWM keeps it hidden.
 
@@ -158,10 +163,11 @@ def _install_staged_main_deiconify():
         transitions_disabled = False
         cloaked = False
         fallback_alpha = None
-        mapped = False
 
         try:
             window.update_idletasks()
+            if not window_is_open(window):
+                return
             hwnd = _top_level_hwnd(window)
 
             if hwnd:
@@ -183,12 +189,17 @@ def _install_staged_main_deiconify():
                     fallback_alpha = None
 
             original_deiconify(window, *args, **kwargs)
-            mapped = True
 
             for _ in range(OFFSCREEN_PAINT_PASSES):
+                if not window_is_open(window):
+                    return
                 window.update_idletasks()
+                if not window_is_open(window):
+                    return
                 window.update()
 
+            if not window_is_open(window):
+                return
             _flush_dwm()
 
             if cloaked:
@@ -201,17 +212,12 @@ def _install_staged_main_deiconify():
             _flush_dwm()
             window.update_idletasks()
         except tk.TclError:
-            # If mapping itself failed, fall back to ordinary Tk behaviour so
-            # startup can continue instead of leaving the app withdrawn.
-            if not mapped:
-                try:
-                    original_deiconify(window, *args, **kwargs)
-                except tk.TclError:
-                    pass
+            if window_is_open(window):
+                raise
         finally:
             if cloaked and hwnd:
                 _set_dwm_bool_attribute(hwnd, DWMWA_CLOAK, False)
-            if fallback_alpha is not None:
+            if fallback_alpha is not None and window_is_open(window):
                 try:
                     window.attributes("-alpha", fallback_alpha)
                 except tk.TclError:
