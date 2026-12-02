@@ -69,6 +69,31 @@ class DistancePolicyTests(unittest.TestCase):
 
 
 class FinderGuiSettingsTests(unittest.TestCase):
+    def test_manual_scan_keeps_gui_system_filters_for_the_next_scan(self):
+        app = self.create_app()
+        app.systems_text.insert("1.0", "Alpha")
+        app.faction_var.set("Synthetic Faction")
+        app.power_var.set("Synthetic Power")
+        app.power_state_vars["Exploited"].set(True)
+        app.support_systems_var.set(True)
+        app.reference_system_var.set("Synthetic Reference")
+        app.max_distance_var.set("")
+
+        manual = local_scan.normalize_config(app._collect_config())
+        self.assertEqual(manual["systems"], ["Alpha"])
+        self.assertEqual(manual["reference_system"], "")
+        self.assertEqual(app.max_distance_var.get(), "")
+        self.assertEqual(app.reference_system_var.get(), "Synthetic Reference")
+
+        app.systems_text.delete("1.0", "end")
+        restored = local_scan.normalize_config(app._collect_config())
+        self.assertEqual(restored["faction_name"], "Synthetic Faction")
+        self.assertEqual(restored["power_name"], "Synthetic Power")
+        self.assertTrue(restored["power_states"]["Exploited"])
+        self.assertTrue(restored["support_systems"])
+        self.assertEqual(restored["reference_system"], "Synthetic Reference")
+        self.assertEqual(app.max_distance_var.get(), "50")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=ROOT)
         self.original_streams = sys.stdout, sys.stderr

@@ -401,7 +401,7 @@ class FinderV8PolishApp(FinderV8LogLayoutApp):
         self._system_input_help = tk.Label(
             parent,
             text=(
-                "Set input and filters to find matches.\n"
+                "Manual input overrides System Filters.\n"
                 "Leave empty to use System Filters."
             ),
             bg=PANEL,

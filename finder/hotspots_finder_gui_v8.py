@@ -430,7 +430,7 @@ class FinderV8App(tk.Tk):
         tk.Label(
             parent,
             text=(
-                "Optional manual input. System Filters narrow this list; "
+                "Optional manual input overrides System Filters. "
                 "scan results stay in Results."
             ),
             bg=COLORS["panel"],
