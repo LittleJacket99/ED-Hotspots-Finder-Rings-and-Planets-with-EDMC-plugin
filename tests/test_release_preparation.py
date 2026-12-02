@@ -3,6 +3,7 @@ import ast
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 from types import SimpleNamespace
 import unittest
@@ -157,11 +158,24 @@ class PackagingSourceTests(unittest.TestCase):
         self.assertNotIn(BETA_VERSION, bat + ps)
 
     def test_operational_guides_identify_the_stable_release(self):
-        for name in ("README.md", "docs/COMMUNITY_DEPOSITS.md",
-                     "docs/EDMC_COMPANION.md", "docs/RHINOSPOTTER.md", "edmc_plugin/EDHF_Alliance_Community_Deposits/README.md"):
-            text = (ROOT / name).read_text(encoding="utf-8")
-            self.assertIn(VERSION, text)
-            self.assertNotIn(BETA_VERSION, text)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for name in ("README.md", "docs/FINDER_INSTALLATION.md", "docs/EDMC_COMPANION.md",
+                     "edmc_plugin/EDHF_Alliance_Community_Deposits/README.md"):
+            with self.subTest(document=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertRegex(text, rf'/releases/(?:tag|download)/v{re.escape(VERSION)}(?:[)/"#])')
+                self.assertNotIn(BETA_VERSION, text)
+
+        release_notes = f"docs/RELEASE_v{VERSION}.md"
+        self.assertIn(f"]({release_notes})", readme)
+        notes = (ROOT / release_notes).read_text(encoding="utf-8")
+        self.assertIn(f"# v{VERSION} stable release", notes)
+        for name in ("COMMUNITY_DEPOSITS.md", "RHINOSPOTTER.md"):
+            with self.subTest(document=name):
+                self.assertIn(f"](docs/{name})", readme)
+                guide = (ROOT / "docs" / name).read_text(encoding="utf-8")
+                self.assertIn("[Back to README](../README.md)", guide)
+                self.assertNotIn(BETA_VERSION, guide)
 
 
     def test_community_user_agents_identify_stable_version(self):
@@ -205,10 +219,19 @@ class PackagingSourceTests(unittest.TestCase):
         self.assertNotIn("[InstallDelete]", iss)
         self.assertNotIn("[Registry]", iss)
 
-    def test_production_canaries_are_documented_as_residual(self):
+    def test_release_verification_scope_and_production_canary_scenarios_are_documented(self):
         notes = (ROOT / "RELEASE_NOTES.md").read_text(encoding="utf-8")
-        operations = (ROOT / "docs/PUBLISH_v1.0.5.md").read_text(encoding="utf-8")
-        self.assertIn("NOT TESTED in production", operations)
-        self.assertIn("Read-only", operations)
-        self.assertIn("same-UUID retry", operations)
         self.assertIn("# v1.0.4", notes)
+        self.assertIn("retain their operation UUID for manual retry", notes)
+
+        release = (ROOT / f"docs/RELEASE_v{VERSION}.md").read_text(encoding="utf-8")
+        _, heading, verification = release.partition("## Release verification\n")
+        self.assertTrue(heading, "Missing release verification section")
+        verification = verification.split("\n## ", 1)[0]
+        self.assertIn("zero attempted network or real Credential Manager access", verification)
+        self.assertIn("used staging and isolated profiles", verification)
+
+        troubleshooting = (ROOT / "docs/SYNC_TROUBLESHOOTING.md").read_text(encoding="utf-8")
+        self.assertRegex(troubleshooting, r"HTTP 403 / Read-only access[^\n]+Contributions require Write")
+        self.assertIn("Retry pending Status Report", troubleshooting)
+        self.assertIn("preserves the original operation and avoids duplicate events", troubleshooting)
