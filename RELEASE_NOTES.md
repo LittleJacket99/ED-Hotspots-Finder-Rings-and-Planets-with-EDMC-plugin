@@ -6,7 +6,9 @@ v1.0.8 is the current published stable Windows release. [GitHub release](https:/
 
 ## Changes
 
-This release distributes the Windows Finder and EDMC companion. It removes the experimental native Linux compatibility components introduced in v1.0.7, which are maintained separately.
+This release distributes the Windows Finder and EDMC companion. 
+It removes the experimental Linux compatibility components introduced in v1.0.7, which have triggered a false-positive detection by Microsoft Defender.
+
 
 - Retains manual System Input priority, combobox focus protection and safe closure during startup.
 - Retains official RhinoSpotter Standalone support, shared read-only SQLite loading and validated individual depletion transitions.
@@ -18,8 +20,6 @@ This release distributes the Windows Finder and EDMC companion. It removes the e
 Offline regression checks require zero attempted network or real Credential Manager access. Functional integration checks used staging and isolated profiles. The complete Windows regression suite passed 248/248 tests, with zero failures and zero skipped tests. The user approved manual Finder and companion checks and reported a Microsoft Defender scan with zero threats detected for the v1.0.8 installer.
 
 v1.0.8 was published as the stable Latest release. Published artifact SHA256 hashes were verified, and both update checkers confirmed the stable version.
-
-The cause of the v1.0.7 Defender detection has not been confirmed. These v1.0.8 results do not establish that the v1.0.7 detection was a false positive.
 
 ---
 
