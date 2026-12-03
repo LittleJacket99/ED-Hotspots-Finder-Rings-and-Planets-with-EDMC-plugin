@@ -6,7 +6,7 @@ v1.0.8 is the current published stable Windows release. [GitHub release](https:/
 
 ## Changes
 
-This release distributes the Windows Finder and EDMC companion.
+This release distributes the Windows Finder and EDMC companion. It removes the experimental native Linux compatibility components introduced in v1.0.7, which are maintained separately.
 
 - Retains manual System Input priority, combobox focus protection and safe closure during startup.
 - Retains official RhinoSpotter Standalone support, shared read-only SQLite loading and validated individual depletion transitions.
