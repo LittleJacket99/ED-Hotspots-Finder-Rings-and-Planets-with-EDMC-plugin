@@ -28,7 +28,7 @@ The internal build files still use **v8** in their filenames because that was th
 
 The build uses `scripts/HotspotsFinder-v8.spec`, bundles `assets/EDHF_logo.ico`, `assets/ED_Hotspots_Finder.png` and the original transparent `assets/Mahon_logo.png`, and uses `finder/hotspots_finder_gui_v8_final.py` as the entry point. The Windows icon includes transparent 32-bit variants at 16, 24, 32, 48, 64 and 256 pixels. The GitHub Release publishes the standalone executable with the public version in its filename.
 
-Expected release files after final verification. Run `scripts/build_companion_release.ps1 -IncludeInstaller` with Inno Setup 7 for the two companion packages. The same staged payload goes into both formats.
+The verified v1.0.8 release files have been published. Run `scripts/build_companion_release.ps1 -IncludeInstaller` with Inno Setup 7 for the two companion packages. The same staged payload goes into both formats.
 
 ```text
 release\v1.0.8\ED-Hotspots-Finder-Rings-and-Planets-v1.0.8.exe
@@ -37,7 +37,7 @@ release\v1.0.8\Hotspots-Finder-EDMC-Plugin-Setup-v1.0.8.exe
 release\v1.0.8\SHA256.txt
 ```
 
-`build-v1.0.8` and `dist-v1.0.8` are isolated build intermediates. `release_manifest.json` lists 24 Finder modules, 12 shared modules, 21 EDMC modules and three graphics resources. Packaging excludes tests, smoke fixtures, credentials and personal data. The displayed version is v1.0.8; Windows numeric metadata is 1.0.8.0, string version is 1.0.8 and the prerelease flag is cleared. For repeated release builds, run the BAT from a separate checkout or source snapshot to preserve previous outputs. The approved artifacts are already built; these instructions are for reproducing the build.
+`build-v1.0.8` and `dist-v1.0.8` are isolated build intermediates. `release_manifest.json` lists 24 Finder modules, 12 shared modules, 21 EDMC modules and three graphics resources. Packaging excludes tests, smoke fixtures, credentials and personal data. The displayed version is v1.0.8; Windows numeric metadata is 1.0.8.0, string version is 1.0.8 and the prerelease flag is cleared. For repeated release builds, run the BAT from a separate checkout or source snapshot to preserve previous outputs. The approved artifacts are built, verified and published. These instructions describe how to reproduce the build.
 
 The backend legacy cartel importer and standalone uploader have been removed; the active Finder RhinoSpotter modules remain required. Backend migration and deploy verification are separate from client packaging.
 

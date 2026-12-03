@@ -20,7 +20,7 @@ Choose **one** package. Both contain the same companion. Verify downloads agains
 3. Confirm the active plugin directory shown by the installer. If it differs from EDMC Settings > Plugins, select the correct directory.
 4. Complete installation and restart EDMC.
 
-The installer automatically replaces recognised previous v1.0.5/v1.0.8 copies. No manual moving, renaming or deletion is necessary. Settings, credentials and Sync state are preserved.
+The installer automatically replaces recognised previous companion versions. No manual moving, renaming or deletion is necessary. Settings, credentials and Sync state are preserved.
 
 The temporary recovery backup is deleted after successful activation. If replacement fails, Setup attempts to restore the previous installation. If recovery or cleanup fails, follow the installer message identifying the affected files. Do not remove recovery files before resolving the failure. Unrecognised or unsafe destinations are blocked for review.
 

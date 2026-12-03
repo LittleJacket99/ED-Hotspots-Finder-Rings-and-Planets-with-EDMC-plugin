@@ -18,9 +18,9 @@ A newer valid individual Active observation and the shared deposit state have se
 
 The release contains the portable Finder EXE, the companion ZIP, the companion Setup EXE and SHA256.txt. ZIP and Setup install the same companion. Verify the SHA256 hashes before installation. Windows remains the officially supported platform.
 
-## Preparation
+## Publication status
 
-Artifacts are prepared for publication. The release tag and downloads become available after publication approval.
+v1.0.7 was published and subsequently superseded by v1.0.8. Its tag and original artifacts remain available in the [v1.0.7 release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.7).
 
 ## Release verification
 
