@@ -30,8 +30,8 @@ from EDHF_Alliance_Community_Deposits.dialog_layout import DialogBody
 from EDHF_Alliance_Community_Deposits.section_order import SectionOrder, attach_tooltip
 
 
-VERSION = "1.0.7"
-PLUGIN_NAME = "Alliance Community Deposits"
+VERSION = "1.0.7-linux-experimental"
+PLUGIN_NAME = "Alliance Community Deposits — Linux Experimental"
 WORKER_EVENT = "<<EDHFAllianceCommunityDepositsWorker>>"
 NAV_X_KEY = "edhf_community_navigator_x"
 NAV_Y_KEY = "edhf_community_navigator_y"
@@ -108,7 +108,7 @@ def plugin_app(parent: tk.Frame) -> tk.Frame:
     heading_row.columnconfigure(0, weight=1)
     heading = tk.Label(
         heading_row,
-        text="Alliance Community Deposits",
+        text="Alliance Community Deposits — Linux Experimental",
         font=("TkDefaultFont", 9, "bold"),
         anchor="w",
     )
@@ -173,7 +173,7 @@ def plugin_app(parent: tk.Frame) -> tk.Frame:
     frame.bind_all(WORKER_EVENT, _handle_worker_event, add="+")
     theme.update(frame)
     _update_scan_button_state()
-    frame.after(1200, _start_update_check)
+    # Automatic updates are disabled for this private experimental package.
     return frame
 
 
