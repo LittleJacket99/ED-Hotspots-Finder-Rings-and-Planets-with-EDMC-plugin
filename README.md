@@ -155,7 +155,7 @@ Read more: [Community Deposits Guide](docs/COMMUNITY_DEPOSITS.md) · [Sync Troub
 
 ED Hotspots Finder and its EDMC companion integrate with RhinoSpotter, allowing Commanders to synchronize their discoveries with the Alliance Community Deposits database.
 
-RhinoSpotter 5.1+ is recommended for bookmark synchronization. It is optional for browsing existing deposits and is not bundled with or affiliated with ED Hotspots Finder.
+RhinoSpotter 5.1+ is recommended for bookmark synchronization.
 
 **Note:** RhinoSpotter Standalone v7.0.0 is officially supported alongside RhinoSpotter EDMC. See the RhinoSpotter integration guide for source selection and synchronization.
 
