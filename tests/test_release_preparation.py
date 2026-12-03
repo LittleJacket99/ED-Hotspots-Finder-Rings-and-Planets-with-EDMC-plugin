@@ -14,7 +14,7 @@ import update_checker as finder
 from edmc_plugin.EDHF_Alliance_Community_Deposits import update_checker as edmc
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 BETA_VERSION = "1.0.5-beta.1"
 
 
@@ -114,8 +114,8 @@ class PackagingSourceTests(unittest.TestCase):
                      StringFileInfo=lambda x: x, StringTable=lambda *args: args,
                      StringStruct=lambda *args: args, VarFileInfo=lambda x: x, VarStruct=lambda *args: args)
         info = eval(compile((ROOT / "scripts/version_info_v8.txt").read_text(), "metadata", "eval"), scope)
-        self.assertEqual(info["ffi"]["filevers"], (1, 0, 6, 0))
-        self.assertEqual(info["ffi"]["prodvers"], (1, 0, 6, 0))
+        self.assertEqual(info["ffi"]["filevers"], (1, 0, 7, 0))
+        self.assertEqual(info["ffi"]["prodvers"], (1, 0, 7, 0))
         self.assertEqual(info["ffi"]["flags"] & 2, 0)
         strings = dict(info["kids"][0][0][1])
         self.assertEqual(strings["FileVersion"], VERSION)

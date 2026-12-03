@@ -1,16 +1,18 @@
 # RhinoSpotter integration
 
-[RhinoSpotter](https://github.com/Fumlop/EDRhinoSpotter) is an independent EDMC plugin developed by **Fumlop** for planetary surface mining. It is distributed separately and is not affiliated with ED Hotspots Finder.
+[RhinoSpotter](https://github.com/Fumlop/EDRhinoSpotter) is an independent mining tool developed by **Fumlop** for planetary surface mining. It is distributed separately and is not affiliated with ED Hotspots Finder.
 
 RhinoSpotter is needed for bookmark contributions, not for browsing existing deposits, tracking or direct EDMC Status Reports.
 
 ## Setup
 
-1. Install RhinoSpotter 5.1+ and restart EDMC. Use a current compatible version.
+1. Install RhinoSpotter EDMC 5.1+ or RhinoSpotter Standalone v7.0.0. Restart EDMC after installing plugins.
 2. Configure your Commander-specific Community Deposits API key in Finder or EDMC.
 3. Record planetary mining deposits with RhinoSpotter.
 
-EDMC reads RhinoSpotter's public API (SCHEMA 1). Finder prefers the same API and retains read-only legacy source fallbacks for older installations.
+On Windows, Finder and the companion prefer RhinoSpotter's public rs_api (SCHEMA 1). If the API is absent, both read %LOCALAPPDATA%/RhinoSpotter/db/rhinospotter.db strictly read-only. An incompatible or failing API stops Sync rather than silently selecting SQLite. Finder retains its legacy readers for older installations.
+
+The rs_api and SQLite caches remain separate. Switching sources can cause an initial resend. Stable report_id values preserve report identity and avoid duplicate contributions.
 
 ## Sync and credentials
 

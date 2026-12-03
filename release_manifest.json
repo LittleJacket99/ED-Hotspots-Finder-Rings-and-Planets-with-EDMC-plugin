@@ -1,5 +1,5 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "plugin_package": "EDHF_Alliance_Community_Deposits",
   "finder_sources": [
     "finder/app_settings.py", "finder/community_deposits.py", "finder/finder_distance.py", "finder/finder_engine.py",

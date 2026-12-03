@@ -30,7 +30,7 @@ from EDHF_Alliance_Community_Deposits.dialog_layout import DialogBody
 from EDHF_Alliance_Community_Deposits.section_order import SectionOrder, attach_tooltip
 
 
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 PLUGIN_NAME = "Alliance Community Deposits"
 WORKER_EVENT = "<<EDHFAllianceCommunityDepositsWorker>>"
 NAV_X_KEY = "edhf_community_navigator_x"

@@ -38,7 +38,7 @@ from hotspots_finder_gui_v8_ui import FinderV8FinalUIApp as _BaseFinalApp
 
 
 PUBLIC_APP_TITLE = "ED Hotspots Finder - Rings & Planets"
-PUBLIC_APP_VERSION = "v1.0.6"
+PUBLIC_APP_VERSION = "v1.0.7"
 SETTINGS_HEIGHT = 770
 FRONTIER_ATTRIBUTION = (
     "ED Hotspots Finder – Rings & Planets was created using assets and imagery from Elite Dangerous, "
