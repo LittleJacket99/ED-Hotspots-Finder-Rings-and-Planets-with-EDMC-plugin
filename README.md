@@ -19,7 +19,8 @@ The project includes two complementary tools:
 - **[ED Hotspots Finder - Rings & Planets](#finder)** — a desktop application for discovering and analysing star systems, mining hotspots, planets and community-reported deposits.
 - **[Hotspots Finder EDMC Plugin](#edmc-plugin)** — an in-game companion for accessing, contributing to and navigating shared planetary deposits.
 
-The Finder is available to everyone. The EDMC companion is reserved for verified Edmund Mahon agents and requires an authorised Commander API key. Access to Community Deposits in Finder also requires an authorised key.
+The Finder search feature is available to everyone. 
+Access to Community Deposits in Finder and in the EDMC companion is reserved for verified Edmund Mahon agents and requires an authorised Commander API key.
 
 [Community Deposits](#community-deposits) · [RhinoSpotter integration](#rhinospotter-integration) · [Quick start](#quick-start) · [Documentation](#documentation)
 
@@ -73,7 +74,7 @@ Search results depend on the availability and accuracy of community-supplied dat
 
 ## Hotspots Finder EDMC Plugin
 
-The companion is reserved for verified Edmund Mahon agents and requires an authorised Commander API key.
+The companion features are accessible only to verified Edmund Mahon agents and requires an authorised Commander API key.
 
 Available in EDMarketConnector as **Alliance Community Deposits**, the plugin brings the shared database directly into your gameplay.
 
