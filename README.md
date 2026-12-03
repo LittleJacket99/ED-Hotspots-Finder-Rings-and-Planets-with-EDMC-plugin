@@ -12,7 +12,7 @@
 
 **ED Hotspots Finder** is a collection of tools for Elite Dangerous designed to simplify mining, planetary resource discovery and Powerplay-oriented system research.
 
-The heart of the project is **Alliance Community Deposits**, a shared database of planetary surface mining deposits, built by and exclusively accessible to verified Edmund Mahon agents.
+The heart of the project is **__Alliance Community Deposits__**, a shared database of planetary surface mining deposits, built by and exclusively accessible to verified Edmund Mahon agents.
 
 The project includes two complementary tools:
 
