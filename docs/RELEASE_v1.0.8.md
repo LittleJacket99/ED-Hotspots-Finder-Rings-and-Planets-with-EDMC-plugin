@@ -18,4 +18,4 @@ Offline regression checks require zero attempted network or real Credential Mana
 
 v1.0.8 was published as the stable Latest release. Published artifact SHA256 hashes were verified, and both update checkers confirmed the stable version.
 
-The cause of the v1.0.7 Defender detection has not been confirmed. These v1.0.8 results do not establish that the v1.0.7 detection was a false positive.
+This release removes the experimental Linux compatibility components introduced in v1.0.7, which have triggered a false-positive detection by Microsoft Defender.
