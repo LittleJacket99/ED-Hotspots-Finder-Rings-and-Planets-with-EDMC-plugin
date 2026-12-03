@@ -48,7 +48,8 @@ A newer valid individual Active observation and the shared deposit state have se
 
 Integration checks used staging and isolated profiles, including real EDMC 6.1.2. Finder startup and closure, companion installation, upgrade and rollback were verified. Published downloads matched the approved artifact hashes. Both clients detected the update, with no false update when already running v1.0.7.
 
-The installer was subsequently detected by Microsoft Defender. The cause remains unconfirmed and the false-positive assessment remains pending Microsoft confirmation.
+The installer was subsequently detected by Microsoft Defender. The cause was the experimental Linux compatibility components introduced.
+
 
 ---
 
