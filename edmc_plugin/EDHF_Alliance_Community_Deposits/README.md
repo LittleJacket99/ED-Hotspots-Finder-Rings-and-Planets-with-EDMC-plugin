@@ -6,7 +6,7 @@ The shared database is exclusively accessible to verified Edmund Mahon pledged C
 
 ## Installation
 
-Choose either the Windows Setup EXE or the manual ZIP from the [stable release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.7). The portable Finder is a separate application.
+Choose either the Windows Setup EXE or the manual ZIP from the [stable release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.8). The portable Finder is a separate application.
 
 - **Setup (recommended):** close EDMC completely, run the installer as your normal Windows user and confirm the active plugin directory. Recognised previous versions are replaced automatically. The temporary backup is cleaned after successful activation; if recovery fails, follow the installer message.
 - **Manual ZIP:** locate the active EDMC plugin directory, close EDMC and Finder, move any previous companion folder outside Plugins, then extract the new `EDHF_Alliance_Community_Deposits` folder there. Keep only one active copy.

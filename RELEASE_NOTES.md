@@ -1,3 +1,7 @@
+# ED Hotspots Finder + EDMC — v1.0.8
+
+Windows release preparation. See [v1.0.8 notes](docs/RELEASE_v1.0.8.md).
+
 # ED Hotspots Finder + EDMC — v1.0.7
 
 See [v1.0.7 release notes](docs/RELEASE_v1.0.7.md) for the prepared release.

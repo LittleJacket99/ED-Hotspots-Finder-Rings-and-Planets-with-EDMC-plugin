@@ -30,7 +30,7 @@ API_URL = (
     "littlejacket99.workers.dev/v1/deposits/batch"
 )
 
-USER_AGENT = "ED-Hotspots-Finder-Rings-and-Planets/1.0.7"
+USER_AGENT = "ED-Hotspots-Finder-Rings-and-Planets/1.0.8"
 
 MAX_BATCH_SIZE = 5
 

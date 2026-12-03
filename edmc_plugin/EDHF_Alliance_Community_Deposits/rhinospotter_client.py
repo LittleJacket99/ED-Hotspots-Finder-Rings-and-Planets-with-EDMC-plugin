@@ -10,7 +10,7 @@ from typing import Any
 
 from .api_credentials import credential_configured, get_api_key
 from .batch_protocol import validate_batch_request, validate_batch_response, record_sync_failure, initialize_outcomes, cache_outcomes, transport_failure
-from .sync_state_lock import linux_state_dir, sync_state_mutex
+from .sync_state_lock import sync_state_mutex
 from .rhinospotter_source import (
     api_record as _api_record,
     clean_text as _clean_text,
@@ -32,8 +32,8 @@ from .community_api import chunks, send_deposit_batch, BATCH_PAUSE_SECONDS
 SUPPORTED_SCHEMA = 1
 
 APP_DATA_DIR = (
-    linux_state_dir() if sys.platform == "linux"
-    else Path(os.environ.get("APPDATA") or Path.home()) / "HotspotsFinder"
+    Path(os.environ.get("APPDATA") or Path.home())
+    / "HotspotsFinder"
 )
 
 SYNC_STATE_PATH = APP_DATA_DIR / "rhinospotter_sync_state.json"
@@ -235,16 +235,9 @@ def sync_bookmarks(
     )
 
 
-def _load_sqlite_bookmarks(path: Path) -> dict[str, Any]:
-    if not path.is_file():
-        raise RhinoSpotterNotInstalled(f"RhinoSpotter database not found: {path}")
-    try:
-        return load_database(path)
-    except RuntimeError as exc:
-        raise RhinoSpotterError(str(exc)) from exc
-
-
-def _read_windows_source(plugin_dir: str | Path):
+def _read_sync_inputs(
+    plugin_dir: str | Path, commander: str, *, check_credentials: bool = False
+):
     try:
         path = resolve_rs_api(plugin_dir)
     except RhinoSpotterNotInstalled:
@@ -254,27 +247,16 @@ def _read_windows_source(plugin_dir: str | Path):
             raise RhinoSpotterNotInstalled(
                 "RhinoSpotter source not found. Check the EDMC plugin or the local RhinoSpotter database."
             ) from None
-        return path, "sqlite", _load_sqlite_bookmarks(path)
-    return path, "rs_api", load_bookmarks(plugin_dir, path=path)
-
-
-def _read_sync_inputs(
-    plugin_dir: str | Path, commander: str, *, check_credentials: bool = False,
-    sqlite_path: str | Path | None = None,
-):
-    if sys.platform == "linux":
-        if not sqlite_path or not Path(sqlite_path).expanduser().is_absolute():
-            raise RhinoSpotterNotInstalled(
-                "Select the RhinoSpotter database in the companion settings."
-            )
-        path = Path(sqlite_path).expanduser().resolve()
         source_type = "sqlite"
-        loaded = _load_sqlite_bookmarks(path)
+        try:
+            loaded = load_database(path)
+        except RuntimeError as exc:
+            raise RhinoSpotterError(str(exc)) from exc
     else:
-        path, source_type, loaded = _read_windows_source(plugin_dir)
+        source_type = "rs_api"
+        loaded = load_bookmarks(plugin_dir, path=path)
 
     state = _get_sync_state_entry(path, source_type)
-
     previous = state.get("fingerprints", {})
     if not isinstance(previous, dict):
         previous = {}
@@ -290,28 +272,25 @@ def _read_sync_inputs(
     return path, loaded, state, plan
 
 
-def preview_sync(
-    plugin_dir: str | Path, *, commander: str, sqlite_path: str | Path | None = None,
-) -> dict[str, Any]:
+def preview_sync(plugin_dir: str | Path, *, commander: str) -> dict[str, Any]:
     """Build a read-only preview under the shared sync mutex."""
     if not (commander or "").strip():
         raise RhinoSpotterError("Active commander is required to preview bookmarks.")
     with sync_state_mutex():
         return _read_sync_inputs(
-            plugin_dir, commander, check_credentials=True, sqlite_path=sqlite_path
+            plugin_dir, commander, check_credentials=True
         )[-1]
 
 
 def confirm_sync(
-    plugin_dir: str | Path, *, commander: str, expected_snapshot: str,
-    sqlite_path: str | Path | None = None,
+    plugin_dir: str | Path, *, commander: str, expected_snapshot: str
 ) -> dict[str, Any]:
     """Rebuild and validate the preview before invoking the existing uploader."""
     if not (commander or "").strip():
         raise RhinoSpotterError("Active commander is required to synchronize bookmarks.")
     with sync_state_mutex():
         path, loaded, state, plan = _read_sync_inputs(
-            plugin_dir, commander, check_credentials=True, sqlite_path=sqlite_path
+            plugin_dir, commander, check_credentials=True
         )
         if plan["snapshot"] != expected_snapshot:
             return {"stale": True, "plan": plan}
