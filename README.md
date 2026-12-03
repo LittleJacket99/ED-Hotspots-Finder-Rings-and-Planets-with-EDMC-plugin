@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.8">v1.0.8 stable</a> ·
-  <a href="docs/RELEASE_v1.0.8.md">Release notes</a> ·
+  <a href="RELEASE_NOTES.md#v1.0.8">Release notes</a> ·
   <a href="RELEASE_NOTES.md">Changelog</a>
 </p>
 
@@ -220,4 +220,4 @@ ED Hotspots Finder - Rings & Planets is released under the **GNU General Public 
 
 See [LICENSE](LICENSE) for the full license text.
 
-[v1.0.8 release notes](docs/RELEASE_v1.0.8.md) · [Previous releases and published checksums](RELEASE_NOTES.md)
+[v1.0.8 release notes](RELEASE_NOTES.md#v1.0.8) · [Previous releases and published checksums](RELEASE_NOTES.md)

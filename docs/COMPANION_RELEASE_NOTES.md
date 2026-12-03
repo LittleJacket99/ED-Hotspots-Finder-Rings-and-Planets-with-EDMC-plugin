@@ -24,7 +24,7 @@ The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder
 - Sync Pending includes concise available rejection reasons with generic fallback. Direct Status Report retry keeps its existing Pending UUID workflow; no automatic resend queue is introduced.
 - Existing Finder/EDMC persistent state and API contracts remain compatible. Shared service rules now include 150-metre matching, Rigs consensus, protected canonical corrections, reassociation and retirement; see [Community Deposits](COMMUNITY_DEPOSITS.md).
 
-The companion ZIP is unchanged. The exact Setup candidate that passed six native isolated scenarios and 18 packaging tests has been promoted without recompilation. Its new checksum is in the [artifact record](RELEASE_v1.0.6.md#final-artifacts); the superseded Setup checksum is retained separately for provenance. Historical notes follow unchanged.
+The companion ZIP is unchanged. The exact Setup candidate that passed six native isolated scenarios and 18 packaging tests has been promoted without recompilation. Its new checksum is in the [artifact record](../RELEASE_NOTES.md#v1.0.6-artifacts); the superseded Setup checksum is retained separately for provenance. Historical notes follow unchanged.
 
 ## v1.0.2 — First public EDMC Plugin release
 

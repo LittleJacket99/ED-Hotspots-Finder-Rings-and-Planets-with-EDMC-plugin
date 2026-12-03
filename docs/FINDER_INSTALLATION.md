@@ -20,4 +20,4 @@ Close the Finder and replace the old EXE with the new one. Your settings remain 
 - [Alliance Community Deposits](COMMUNITY_DEPOSITS.md): shared deposit searches require an authorised API key and verified Mahon pledge.
 - [RhinoSpotter](RHINOSPOTTER.md): optional for contributing bookmarks.
 
-[Release notes](RELEASE_v1.0.8.md) · [Privacy policy](PRIVACY.md) · [Back to README](../README.md)
+[Release notes](../RELEASE_NOTES.md#v1.0.8) · [Privacy policy](PRIVACY.md) · [Back to README](../README.md)

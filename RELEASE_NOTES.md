@@ -1,14 +1,62 @@
+<a id="v1.0.8"></a>
+
 # ED Hotspots Finder + EDMC — v1.0.8
 
-v1.0.8 is the current published stable release. See [v1.0.8 notes](docs/RELEASE_v1.0.8.md).
+v1.0.8 is the current published stable Windows release. [GitHub release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.8).
+
+## Changes
+
+This release distributes the Windows Finder and EDMC companion.
+
+- Retains manual System Input priority, combobox focus protection and safe closure during startup.
+- Retains official RhinoSpotter Standalone support, shared read-only SQLite loading and validated individual depletion transitions.
+- Preserves Windows Credential Manager, shared Sync state and Win32 mutex behavior.
+
+
+## v1.0.8 verification
+
+Offline regression checks require zero attempted network or real Credential Manager access. Functional integration checks used staging and isolated profiles. The complete Windows regression suite passed 248/248 tests, with zero failures and zero skipped tests. The user approved manual Finder and companion checks and reported a Microsoft Defender scan with zero threats detected for the v1.0.8 installer.
+
+v1.0.8 was published as the stable Latest release. Published artifact SHA256 hashes were verified, and both update checkers confirmed the stable version.
+
+The cause of the v1.0.7 Defender detection has not been confirmed. These v1.0.8 results do not establish that the v1.0.7 detection was a false positive.
+
+---
+
+<a id="v1.0.7"></a>
 
 # ED Hotspots Finder + EDMC — v1.0.7
 
-v1.0.7 was published and has been superseded by v1.0.8. See [v1.0.7 release notes](docs/RELEASE_v1.0.7.md).
+Published and superseded by v1.0.8. The original tag and artifacts remain available. [GitHub release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.7).
+
+## Changes in v1.0.7
+
+- Manually entered System Input takes priority over all System Filters, while Hotspots and Planets filters remain available. Clearing System Input restores the retained filter values.
+- Fixed intermittent Tkinter combobox popdown focus errors.
+- Finder closes cleanly when its window is destroyed during initialization.
+- Official support for RhinoSpotter Standalone v7.0.0 in Finder and the EDMC companion through a read-only SQLite reader.
+- Preserved report identities, source timestamps, Sync Preview confirmation checks and backend validation of depletion transitions.
+
+## RhinoSpotter source selection
+
+On Windows, rs_api has priority when installed. SQLite is used when the API is absent. An incompatible or failing API produces an error and does not silently select SQLite. Source caches remain separate. Switching between EDMC and Standalone can cause an initial resend, with stable report identities preserving existing contributions.
+
+A newer valid individual Active observation and the shared deposit state have separate rules. Automatic reset and an absent depletion field do not establish regeneration. Use Status Report after observing the deposit.
+
+
+## v1.0.7 verification
+
+Integration checks used staging and isolated profiles, including real EDMC 6.1.2. Finder startup and closure, companion installation, upgrade and rollback were verified. Published downloads matched the approved artifact hashes. Both clients detected the update, with no false update when already running v1.0.7.
+
+The installer was subsequently detected by Microsoft Defender. The cause remains unconfirmed and the false-positive assessment remains pending Microsoft confirmation.
+
+---
+
+<a id="v1.0.6"></a>
 
 # ED Hotspots Finder + EDMC — v1.0.6
 
-The v1.0.6 [GitHub Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6) is a historical release and includes the corrected Setup. The current published stable release is v1.0.8. See the [complete v1.0.6 notes](docs/RELEASE_v1.0.6.md) for the application and installer revisions, verification record and [artifact checksums](docs/RELEASE_v1.0.6.md#final-artifacts).
+Historical release with the corrected Setup. The current stable release is v1.0.8. [GitHub release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6).
 
 ## Finder
 
@@ -41,7 +89,34 @@ Production uses inclusive 150-metre matching, Rigs consensus, protected administ
 
 The portable Finder EXE includes Python. The companion ZIP and setup install only the EDMC plugin and are alternatives, not additional Finder installers. Follow the [Finder guide](docs/FINDER_INSTALLATION.md) or [EDMC migration guide](docs/EDMC_COMPANION.md#upgrade-from-v105).
 
-The functional suite passed **231/231 tests** before the final icon-only revision. The final Finder EXE passed manual acceptance; all artifact hashes and companion payload parity were verified. No published release or historical checksum below has been replaced.
+The functional suite passed **231/231 tests** before the final icon-only revision. The final Finder EXE passed manual acceptance; all artifact hashes and companion payload parity were verified.
+
+The corrected Setup was built with Inno Setup 7.1.1. Six isolated Windows scenarios passed, covering clean installation, upgrade, reinstall, both recognised folders, complete rollback and failed rollback with recovery files preserved. All 18 packaging tests passed. Installed payload matched the ZIP byte for byte, and synthetic settings, credential state, fingerprints and Pending operations were preserved. The real Windows Credential Manager was not used.
+
+Release provenance retains application revision ffecadf8606f35788cf3fca8d6cc035df3551582, corrected installer revision 157613a6beae8dfab539747ac53cd746479d4c33 and published tag revision f54f73826f49e3297c5433902686ca907d92b7f9. Public downloads and updater behavior were verified after publication.
+
+<a id="v1.0.6-artifacts"></a>
+
+## v1.0.6 artifacts
+
+The table and checksums below identify the published artifacts. Finder and ZIP are unchanged; Setup is the corrected, already-tested installer. The Finder is portable; the companion ZIP and setup are alternative installation methods. All four downloads are available from the [v1.0.6 Release](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6).
+
+| File | Size (bytes) |
+| --- | ---: |
+| `ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe` | 23,946,694 |
+| `Hotspots-Finder-EDMC-Plugin-v1.0.6.zip` | 69,833 |
+| `Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe` | 2,167,991 |
+
+The replacement release's **SHA256.txt** contains:
+
+```text
+3e90ea360410e9414aa6db9262b18dd72dcd95c7e8f02abaa420a1c5c146d400  ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe
+720d93e5af8e962a27655444e1aa00a3e96750a1d36ea9190f536c817408b3fd  Hotspots-Finder-EDMC-Plugin-v1.0.6.zip
+b86b2b291f81e16d83b6f414e06aac908b786f4f222b7f7038f3bce0b1b3b7af  Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe
+```
+
+For provenance only, the superseded Setup from the withdrawn release was **2,224,240 bytes**, SHA256 `92cb19f761c7a8de6eded51170df257aeeb9831128a49667d075848007f61ab4`. It retained backups after success and is not the replacement installer. The old checksum is retained here for historical reference.
+
 
 ---
 
