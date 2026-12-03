@@ -55,5 +55,9 @@ rhinospotter_sync_state.json
 status_report_pending.json
 status_report_pending/
 
+build-v1.0.8/
+dist-v1.0.8/
+
 build-v1.0.7/
+
 dist-v1.0.7/

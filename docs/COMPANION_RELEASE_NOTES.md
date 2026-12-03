@@ -1,3 +1,7 @@
+# v1.0.8
+
+Windows companion distribution retains RhinoSpotter EDMC and Standalone support with Windows Credential Manager and shared Win32 state. Native Linux experimentation is maintained separately.
+
 # v1.0.7
 
 Official RhinoSpotter Standalone v7.0.0 support through read-only SQLite fallback when rs_api is absent. API priority, stable report identities and confirmation checks are preserved. Source caches remain separate and switching sources may cause an initial resend.

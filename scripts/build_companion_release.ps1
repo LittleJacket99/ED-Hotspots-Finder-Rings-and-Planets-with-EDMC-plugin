@@ -17,7 +17,7 @@ if (-not $Version) { $Version = $Manifest.version }
 if (-not $SourceVersion -or $SourceVersion.Matches[0].Groups[1].Value -ne $Manifest.version -or $Version -ne $Manifest.version) {
     throw "Plugin, release manifest and requested version must match."
 }
-if ($Version -ne "1.0.7") { throw "This packaging configuration is reserved for 1.0.7." }
+if ($Version -ne "1.0.8") { throw "This packaging configuration is reserved for 1.0.8." }
 
 $PayloadNames = @($Manifest.plugin_sources) + @("README.md", "LICENSE")
 if ("load.py" -notin $Manifest.plugin_sources -or @($PayloadNames | Sort-Object -Unique).Count -ne $PayloadNames.Count) {

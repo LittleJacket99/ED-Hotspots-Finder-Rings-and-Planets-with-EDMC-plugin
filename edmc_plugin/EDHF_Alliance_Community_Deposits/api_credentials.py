@@ -1,12 +1,10 @@
-"""API credentials in Windows Credential Manager or Linux Secret Service."""
+"""Windows Credential Manager storage shared by Finder and its EDMC plugin."""
 
 from __future__ import annotations
 
 import ctypes
 import hashlib
 import os
-import subprocess
-import sys
 from ctypes import wintypes
 
 
@@ -53,28 +51,6 @@ def _target(commander: str) -> str:
     return f"EDHF:CommunityDeposits:v1:{identity}"
 
 
-def _secret_tool(action: str, target: str, secret: str | None = None) -> str | None:
-    command = ["secret-tool", action]
-    if action == "store":
-        command.append("--label=ED Hotspots Finder Community Deposits (EDMC)")
-    command.extend(("service", "edhf-community-deposits-edmc", "commander", target))
-    try:
-        # EOF terminates the password. A newline would become part of it.
-        result = subprocess.run(
-            command, input=secret if secret is not None else "", capture_output=True,
-            encoding="utf-8", timeout=15,
-        )
-    except FileNotFoundError:
-        raise OSError("Install secret-tool (libsecret-tools) to use Community Deposits on Linux.") from None
-    except (OSError, subprocess.TimeoutExpired, UnicodeError):
-        raise OSError("Linux keyring unavailable. Unlock the desktop keyring and try again.") from None
-    if result.returncode == 0:
-        return (result.stdout or None) if action == "lookup" else None
-    if action == "lookup" and result.returncode == 1 and not result.stderr:
-        return None
-    raise OSError("Linux keyring unavailable. Unlock the desktop keyring and try again.")
-
-
 def store_api_key(commander: str, secret: str) -> None:
     """Store a user-provided API key; the secret is never returned or logged."""
     target = _target(commander)
@@ -83,9 +59,6 @@ def store_api_key(commander: str, secret: str) -> None:
         raise ValueError("API key cannot be empty.")
     if len(secret) > 200:
         raise ValueError("API key exceeds the API's 200-character limit.")
-    if sys.platform == "linux":
-        _secret_tool("store", target, secret)
-        return
     encoded = bytearray(secret, "utf-8")
     buffer = None
     try:
@@ -114,9 +87,7 @@ def store_api_key(commander: str, secret: str) -> None:
 
 
 def get_api_key(commander: str) -> str | None:
-    """Read the key without exposing it in settings."""
-    if sys.platform == "linux":
-        return _secret_tool("lookup", _target(commander))
+    """Read the shared read/write key without exposing it in settings."""
     api = _advapi32()
     api.CredReadW.argtypes = [
         wintypes.LPCWSTR,
