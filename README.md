@@ -12,7 +12,7 @@
 
 **ED Hotspots Finder** is a collection of tools for Elite Dangerous designed to simplify mining, planetary resource discovery and Powerplay-oriented system research.
 
-The heart of the project is **__Alliance Community Deposits__**, a shared database of planetary surface mining deposits, built by and exclusively accessible to verified Edmund Mahon agents.
+The heart of the project is [Alliance Community Deposits](#community-deposits), a shared database of planetary surface mining deposits, built by and exclusively accessible to verified Edmund Mahon agents.
 
 The project includes two complementary tools:
 
@@ -22,7 +22,7 @@ The project includes two complementary tools:
 The Finder search feature is available to everyone. 
 Access to Community Deposits in Finder and in the EDMC companion is reserved for verified Edmund Mahon agents and requires an authorised Commander API key.
 
-[Community Deposits](#community-deposits) · [RhinoSpotter integration](#rhinospotter-integration) · [Quick start](#quick-start) · [Documentation](#documentation)
+ [RhinoSpotter integration](#rhinospotter-integration) · [Quick start](#quick-start) · [Documentation](#documentation)
 
 ---
 
