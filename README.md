@@ -74,7 +74,7 @@ Search results depend on the availability and accuracy of community-supplied dat
 
 ## Hotspots Finder EDMC Plugin
 
-The companion features are accessible only to verified Edmund Mahon agents and requires an authorised Commander API key.
+The companion features are accessible only to verified Edmund Mahon agents and require an authorised Commander API key.
 
 Available in EDMarketConnector as **Alliance Community Deposits**, the plugin brings the shared database directly into your gameplay.
 
