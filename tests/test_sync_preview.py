@@ -270,7 +270,7 @@ class SharedSyncPlanTests(unittest.TestCase):
                 patch.object(plugin, "sync_state_mutex", return_value=nullcontext()), \
                 patch.object(plugin, "get_api_key", return_value="fixture"), \
                 patch.object(plugin, "send_deposit_batch", return_value=response) as send, \
-                patch.object(plugin, "_save_sync_state_entry", side_effect=lambda _p, entry: state.update(entry)):
+                patch.object(plugin, "_save_sync_state_entry", side_effect=lambda _p, entry, **_kwargs: state.update(entry)):
             first = plugin.preview_sync("plugin-dir", commander="CMDR")
             result = plugin.confirm_sync(
                 "plugin-dir", commander="CMDR", expected_snapshot=first["snapshot"]

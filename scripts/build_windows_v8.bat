@@ -3,12 +3,12 @@ setlocal
 cd /d "%~dp0.." || exit /b 1
 set "PYTHONPATH=%CD%\finder;%CD%;%PYTHONPATH%"
 
-set "VERSION=v1.0.6"
+set "VERSION=v1.0.7"
 set "BUILD_EXE_NAME=ED Hotspots Finder - Rings & Planets.exe"
 set "ASSET_EXE_NAME=ED-Hotspots-Finder-Rings-and-Planets-%VERSION%.exe"
 set "RELEASE_DIR=%CD%\release\%VERSION%"
-set "BUILD_WORK_DIR=%CD%\build-v1.0.6"
-set "BUILD_DIST_DIR=%CD%\dist-v1.0.6"
+set "BUILD_WORK_DIR=%CD%\build-v1.0.7"
+set "BUILD_DIST_DIR=%CD%\dist-v1.0.7"
 set "DIST_EXE=%BUILD_DIST_DIR%\%BUILD_EXE_NAME%"
 set "RELEASE_EXE=%RELEASE_DIR%\%ASSET_EXE_NAME%"
 set "SHA_FILE=%RELEASE_DIR%\SHA256.txt"

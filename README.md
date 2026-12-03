@@ -5,8 +5,8 @@
 <h1 align="center">ED Hotspots Finder - Rings &amp; Planets + EDMC Plugin</h1>
 
 <p align="center">
-  <a href="https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.6">v1.0.6 stable</a> ·
-  <a href="docs/RELEASE_v1.0.6.md">Release notes</a> ·
+  <a href="https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/tag/v1.0.7">v1.0.7 stable</a> ·
+  <a href="docs/RELEASE_v1.0.7.md">Release notes</a> ·
   <a href="RELEASE_NOTES.md">Changelog</a>
 </p>
 
@@ -19,9 +19,9 @@ The project includes two complementary tools:
 - **[ED Hotspots Finder - Rings & Planets](#finder)** — a desktop application for discovering and analysing star systems, mining hotspots, planets and community-reported deposits.
 - **[Hotspots Finder EDMC Plugin](#edmc-plugin)** — an in-game companion for accessing, contributing to and navigating shared planetary deposits.
 
-While standard Finder searches are available to everyone, access to the Community Deposits database requires an authorised Commander API key.
+The Finder is available to everyone. The EDMC companion is reserved for verified Edmund Mahon agents and requires an authorised Commander API key. Access to Community Deposits in Finder also requires an authorised key.
 
-[Community Deposits](#community-deposits) · [RhinoSpotter integration](#rhinospotter-integration) · [Downloads & Quick start](#quick-start) · [Documentation](#documentation)
+[Community Deposits](#community-deposits) · [RhinoSpotter integration](#rhinospotter-integration) · [Quick start](#quick-start) · [Documentation](#documentation)
 
 ---
 
@@ -72,6 +72,8 @@ Search results depend on the availability and accuracy of community-supplied dat
 <a id="edmc-plugin"></a>
 
 ## Hotspots Finder EDMC Plugin
+
+The companion is reserved for verified Edmund Mahon agents and requires an authorised Commander API key.
 
 Available in EDMarketConnector as **Alliance Community Deposits**, the plugin brings the shared database directly into your gameplay.
 
@@ -154,20 +156,12 @@ ED Hotspots Finder and its EDMC companion integrate with RhinoSpotter, allowing 
 
 RhinoSpotter 5.1+ is recommended for bookmark synchronization. It is optional for browsing existing deposits and is not bundled with or affiliated with ED Hotspots Finder.
 
-**Note:** RhinoSpotter Standalone is not currently officially supported. Please use the EDMC version of RhinoSpotter for bookmark synchronization.
+**Note:** RhinoSpotter Standalone v7.0.0 is officially supported alongside RhinoSpotter EDMC. See the RhinoSpotter integration guide for source selection and synchronization.
 
 Read more: [RhinoSpotter Integration Guide](docs/RHINOSPOTTER.md)
 
 ## Quick start
 
-### Downloads
-
-| Package | Description |
-| --- | --- |
-| [Finder EXE](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/ED-Hotspots-Finder-Rings-and-Planets-v1.0.6.exe) | Portable Windows desktop application |
-| [EDMC Setup](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-Setup-v1.0.6.exe) | Recommended EDMC plugin installation method |
-| [EDMC ZIP](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/Hotspots-Finder-EDMC-Plugin-v1.0.6.zip) | Alternative manual installation method |
-| [SHA256.txt](https://github.com/LittleJacket99/ED-Hotspots-Finder-Rings-and-Planets-with-EDMC-plugin/releases/download/v1.0.6/SHA256.txt) | Download integrity verification |
 
 ### Finder
 
@@ -225,4 +219,6 @@ ED Hotspots Finder - Rings & Planets is released under the **GNU General Public 
 
 See [LICENSE](LICENSE) for the full license text.
 
-[v1.0.6 release notes](docs/RELEASE_v1.0.6.md) · [Previous releases and published checksums](RELEASE_NOTES.md)
+[v1.0.7 release notes](docs/RELEASE_v1.0.7.md) · [Previous releases and published checksums](RELEASE_NOTES.md)
+
+Experimental compatibility through Wine and with native Linux EDMC is available on request.

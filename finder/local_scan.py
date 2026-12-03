@@ -31,15 +31,9 @@ def normalize_config(config):
         if str(value).strip()
     ])
 
-    reference_system = str(
+    reference_system = "" if systems else str(
         config.get("reference_system", "") or ""
     ).strip()
-
-    max_distance_raw = str(
-        config.get("max_distance_ly", "50") or ""
-    ).strip()
-    if not max_distance_raw:
-        max_distance_raw = "50"
 
     support_systems = not systems and bool(config.get("support_systems", False))
     max_distance_ly = 50.0
@@ -48,8 +42,9 @@ def normalize_config(config):
             raise LocalScanError("Support Systems requires a Reference system.")
         max_distance_ly = max(system_filter_search.SUPPORT_SYSTEM_RADII.values())
     elif reference_system:
+        max_distance_raw = str(config.get("max_distance_ly", "50") or "").strip()
         try:
-            max_distance_ly = validate_max_distance(max_distance_raw)
+            max_distance_ly = validate_max_distance(max_distance_raw or "50")
         except ValueError as exc:
             raise LocalScanError(
                 str(exc)
@@ -102,8 +97,7 @@ def normalize_config(config):
         ),
     }
 
-    # Explicit systems bypass political discovery filters. Reference and
-    # distance still constrain that list through the existing coordinate path.
+    # Explicit systems bypass all System Filters for this scan.
     if systems:
         normalized.update(faction_name="", power_name="",
                           power_states=dict.fromkeys(normalized["power_states"], False))
@@ -255,34 +249,31 @@ def _intersect_systems(base_systems, allowed_systems, *, prefer_allowed_order=Fa
     return [system for system in source if engine.norm(system) in other]
 
 
-def _resolve_systems(config, cancel_event=None):
-    """Resolve the effective system set without mutating the manual input list.
-
-    Reference and distance can constrain explicit systems. With no manual
-    input, System Filters generate the candidate set.
-    """
+def _resolve_systems(config, cancel_event=None, *, candidate_systems=None):
+    """Resolve manual input or apply System Filters to optional DB candidates."""
 
     manual_systems = list(config["systems"])
-    faction_name = config["faction_name"]
-    power_name = config["power_name"]
-    reference_system = config["reference_system"]
-    max_distance_ly = config["max_distance_ly"]
-    selected_power_states = _selected_power_states(config)
-
-    if not _has_system_filters(config):
+    if manual_systems or not _has_system_filters(config):
         metadata = system_filter_search.enrich_system_metadata(
             manual_systems,
             cancel_event=cancel_event,
         )
         return manual_systems, {}, metadata
 
-    # A manual list + Reference only is a small candidate set, so use direct
+    faction_name = config["faction_name"]
+    power_name = config["power_name"]
+    reference_system = config["reference_system"]
+    max_distance_ly = config["max_distance_ly"]
+
+    # A DB candidate list + Reference only is a small set, so use direct
     # coordinate filtering rather than asking Spansh for every system in the
     # surrounding sphere and intersecting afterwards.
-    if manual_systems and reference_system and not (faction_name or power_name or config.get("support_systems")):
+    if candidate_systems is not None and reference_system and not (
+        faction_name or power_name or config.get("support_systems")
+    ):
         return system_filter_search.filter_systems_within_distance(
             reference_system,
-            manual_systems,
+            candidate_systems,
             max_distance_ly=max_distance_ly,
             cancel_event=cancel_event,
         )
@@ -290,7 +281,7 @@ def _resolve_systems(config, cancel_event=None):
     resolved, distances, metadata = system_filter_search.search_systems_by_filters(
         faction_name,
         power_name,
-        selected_power_states,
+        _selected_power_states(config),
         reference_system=reference_system,
         max_distance_ly=max_distance_ly,
         include_distances=True,
@@ -298,11 +289,11 @@ def _resolve_systems(config, cancel_event=None):
         support_systems=config.get("support_systems", False),
     )
 
-    if not manual_systems:
+    if candidate_systems is None:
         return resolved, distances, metadata
 
     effective = _intersect_systems(
-        manual_systems,
+        candidate_systems,
         resolved,
         prefer_allowed_order=bool(reference_system),
     )
@@ -374,13 +365,11 @@ def _load_community_results(
             prefer_allowed_order=False,
         )
 
-    candidate_config = dict(config)
-    candidate_config["systems"] = database_systems
-
-    if _has_system_filters(candidate_config):
+    if database_systems and not manual_systems and _has_system_filters(config):
         systems, distances, _metadata = _resolve_systems(
-            candidate_config,
+            config,
             cancel_event=cancel_event,
+            candidate_systems=database_systems,
         )
     else:
         systems, distances = database_systems, {}

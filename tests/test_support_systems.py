@@ -39,28 +39,27 @@ class SupportSystemsTests(unittest.TestCase):
             self.assertEqual(filters["power_state"]["value"], ["Fortified", "Stronghold"])
             self.assertEqual(filters["controlling_power"]["value"], ["A Power"])
             self.assertEqual(filters["controlling_minor_faction"]["value"], "A Faction")
-    def test_manual_systems_override_political_filters_and_keep_reference_distance(self):
+    def test_manual_systems_override_all_system_filters(self):
         settings = dict(faction_name="Incompatible", power_name="Other Power",
                         power_states={"Exploited": True}, support_systems=True,
                         materials={"platinum": True}, ring_types={"metallic": True},
                         planet_types={"rocky": True}, only_landables=True)
-        manual = local_scan.normalize_config(dict(settings, systems=[" Sol "]))
+        manual = local_scan.normalize_config(dict(settings, systems=[" Sol "],
+                                                  reference_system="Unknown", max_distance_ly="invalid"))
         self.assertEqual(manual["systems"], ["Sol"])
         self.assertEqual((manual["faction_name"], manual["power_name"]), ("", ""))
         self.assertFalse(any(manual["power_states"].values()))
         self.assertFalse(manual["support_systems"])
+        self.assertEqual(manual["reference_system"], "")
         for name, key in (("materials", "platinum"), ("ring_types", "metallic"), ("planet_types", "rocky")):
             self.assertTrue(manual[name][key])
         self.assertTrue(manual["only_landables"])
         with patch.object(search, "enrich_system_metadata", return_value={}), \
-                patch.object(search, "search_systems_by_filters") as discovery:
+                patch.object(search, "search_systems_by_filters") as discovery, \
+                patch.object(search, "filter_systems_within_distance") as distance:
             self.assertEqual(local_scan._resolve_systems(manual)[0], ["Sol"])
             discovery.assert_not_called()
-        referenced = local_scan.normalize_config(dict(settings, systems=["Sol"],
-                                                       reference_system="Reference", max_distance_ly="7"))
-        with patch.object(search, "filter_systems_within_distance", return_value=(["Sol"], {}, {})) as distance:
-            self.assertEqual(local_scan._resolve_systems(referenced)[0], ["Sol"])
-            distance.assert_called_once_with("Reference", ["Sol"], max_distance_ly=7, cancel_event=None)
+            distance.assert_not_called()
         restored = local_scan.normalize_config(dict(settings, systems=[], reference_system="Reference"))
         self.assertEqual((restored["faction_name"], restored["power_name"]), ("Incompatible", "Other Power"))
         self.assertTrue(restored["power_states"]["Exploited"])

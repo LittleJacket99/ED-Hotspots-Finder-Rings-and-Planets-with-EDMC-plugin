@@ -1,3 +1,7 @@
+# v1.0.7
+
+Official RhinoSpotter Standalone v7.0.0 support through read-only SQLite fallback when rs_api is absent. API priority, stable report identities and confirmation checks are preserved. Source caches remain separate and switching sources may cause an initial resend.
+
 # Hotspots Finder EDMC Plugin — Release Notes
 
 In v1.0.6 the main EDMarketConnector panel is **Alliance Community Deposits**. Settings > Plugins in EDMC 6.1.2 lists **EDHF_Alliance_Community_Deposits v. 1.0.6**. Older names and installation paths below refer to their historical releases.

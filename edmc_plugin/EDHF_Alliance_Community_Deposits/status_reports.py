@@ -5,18 +5,25 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
+import sys
 import time
 import uuid
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 
 import requests
 
 from .api_credentials import get_api_key
 from .community_api import API_BASE, USER_AGENT, commander_identity
+from .sync_state_lock import linux_file_lock, linux_state_dir
 
-PENDING_DIR = Path(os.environ.get("APPDATA") or Path.home()) / "HotspotsFinder" / "status_report_pending"
+APP_DATA_DIR = (
+    linux_state_dir() if sys.platform == "linux"
+    else Path(os.environ.get("APPDATA") or Path.home()) / "HotspotsFinder"
+)
+PENDING_DIR = APP_DATA_DIR / "status_report_pending"
 
 
 class StatusReportError(RuntimeError):
@@ -42,6 +49,12 @@ def pending_path(commander):
     return PENDING_DIR / (name + ".json")
 
 
+def _pending_lock(commander, timeout_ms=30_000):
+    if sys.platform == "linux":
+        return linux_file_lock(pending_path(commander).with_suffix(".lock"), timeout_ms)
+    return nullcontext()
+
+
 def load_pending(commander):
     try:
         item = json.loads(pending_path(commander).read_text(encoding="utf-8"))
@@ -65,6 +78,12 @@ def load_pending(commander):
 
 
 def prepare_operation(commander, deposit_id, state):
+    # Preparation runs on Tk's thread. A competing writer can be uploading.
+    with _pending_lock(commander, timeout_ms=0):
+        return _prepare_operation(commander, deposit_id, state)
+
+
+def _prepare_operation(commander, deposit_id, state):
     if not commander.strip() or type(deposit_id) is not int or not 0 < deposit_id <= 9007199254740991 or state not in ("active", "depleted"):
         raise StatusReportError("Invalid status report selection.")
     item = dict(commander=commander.strip(), deposit_id=deposit_id, state=state, operation_id=str(uuid.uuid4()), attempted=False)
@@ -73,6 +92,12 @@ def prepare_operation(commander, deposit_id, state):
     try:
         # Exclusive creation prevents two confirmed operations from replacing
         # each other's retry identity. Persist before any request is made.
+        if sys.platform == "linux":
+            # Publish atomically so concurrent readers only see complete JSON.
+            if path.exists():
+                raise FileExistsError(path)
+            _persist_pending(item)
+            return item
         with path.open("x", encoding="utf-8") as stream:
             json.dump(item, stream)
             stream.flush()
@@ -122,13 +147,23 @@ def _validate_receipt(payload, operation):
 
 
 def submit_pending(commander):
+    with _pending_lock(commander):
+        return _submit_pending(commander)
+
+
+def _submit_pending(commander):
     operation = load_pending(commander)
     if operation is None:
         raise StatusReportError("No pending status report.")
     wait = math.ceil(operation.get("retry_at", 0) - time.time())
     if wait > 0:
         raise StatusReportError(f"Wait {wait} seconds before retrying.", retry_after=wait)
-    key = get_api_key(commander)
+    try:
+        key = get_api_key(commander)
+    except OSError as exc:
+        if sys.platform != "linux":
+            raise
+        raise StatusReportError(f"{exc} The report remains pending.") from None
     if not key:
         raise StatusReportError("Configure a usable Community Deposits API key; the report remains pending.")
     was_attempted = operation.get("attempted", True)

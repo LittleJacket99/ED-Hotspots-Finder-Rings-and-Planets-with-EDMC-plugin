@@ -169,7 +169,8 @@ class FinderV8ExpandResultsApp(FinderV8ColumnFiltersApp):
         max_distance = self.max_distance_var.get().strip()
         if not max_distance:
             max_distance = "50"
-            self.max_distance_var.set(max_distance)
+            if not config["systems"]:
+                self.max_distance_var.set(max_distance)
 
         config["reference_system"] = self.reference_system_var.get().strip()
         config["max_distance_ly"] = max_distance

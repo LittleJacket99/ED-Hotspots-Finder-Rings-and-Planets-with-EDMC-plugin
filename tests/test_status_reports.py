@@ -292,7 +292,8 @@ class StatusReportGuiTests(unittest.TestCase):
                 failures = []
                 def inspect():
                     dialog = next(child for child in self.root.winfo_children()
-                                  if isinstance(child, self.tk.Toplevel))
+                                  if isinstance(child, self.tk.Toplevel)
+                                  and child.title() == "Confirm Status Report")
                     try:
                         def children(widget):
                             for child in widget.winfo_children():
@@ -303,7 +304,7 @@ class StatusReportGuiTests(unittest.TestCase):
                         self.assertIn(name, label.cget("text"))
                         self.assertGreater(label.winfo_reqheight(), 30)
                         cancel = next(w for w in widgets
-                                      if isinstance(w, ttk.Button) and w.cget("text") == "Cancel")
+                                      if w.winfo_class() == "TButton" and w.cget("text") == "Cancel")
                         self.assertLessEqual(cancel.winfo_rooty() + cancel.winfo_height(),
                                              dialog.winfo_rooty() + dialog.winfo_height())
                         cancel.invoke()

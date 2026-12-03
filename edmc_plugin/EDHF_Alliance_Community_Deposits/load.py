@@ -4,6 +4,7 @@ import logging
 import os
 import queue
 import subprocess
+import sys
 import threading
 import tkinter as tk
 import webbrowser
@@ -29,12 +30,14 @@ from EDHF_Alliance_Community_Deposits.dialog_layout import DialogBody
 from EDHF_Alliance_Community_Deposits.section_order import SectionOrder, attach_tooltip
 
 
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 PLUGIN_NAME = "Alliance Community Deposits"
 WORKER_EVENT = "<<EDHFAllianceCommunityDepositsWorker>>"
 NAV_X_KEY = "edhf_community_navigator_x"
 NAV_Y_KEY = "edhf_community_navigator_y"
 FINDER_EXE_KEY = "edhf_finder_exe_path"
+RHINO_SQLITE_KEY = "edhf_rhinospotter_sqlite_path"
+LINUX = sys.platform == "linux"
 
 plugin_name = os.path.basename(os.path.dirname(__file__))
 logger = logging.getLogger(f"{appname}.{plugin_name}")
@@ -158,7 +161,8 @@ def plugin_app(parent: tk.Frame) -> tk.Frame:
     _status.grid(row=3, column=0, columnspan=3, sticky=tk.EW, pady=(3, 0))
 
     credentials_button = _make_action_button(
-        frame, text="Configure Community API Keys", command=_open_credentials_dialog
+        frame, text="Configure Community Deposits" if LINUX else "Configure Community API Keys",
+        command=_open_credentials_dialog
     )
     credentials_button.grid(row=2, column=0, columnspan=3, sticky=tk.EW, pady=(3, 0))
 
@@ -387,7 +391,10 @@ def _has_pending_status_report():
 def _status_report_available(commander, generation):
     from EDHF_Alliance_Community_Deposits.api_credentials import get_api_key
     return (generation == _commander_generation and _status_commander_key(commander) == _status_commander_key(_current_commander)
-            and _status_report_inflight is None and _cached_status_report_allowed and bool(get_api_key(commander)))
+            and _status_report_inflight is None and _cached_status_report_allowed
+            # Linux reads Secret Service in the submission worker. The cached
+            # permission is invalidated on Commander or credential changes.
+            and (LINUX or bool(get_api_key(commander))))
 
 
 def _start_status_report(commander, generation, record=None, state=None):
@@ -500,13 +507,16 @@ def _set_busy(busy: bool, text: str) -> None:
 def _open_finder() -> None:
     path = config.get_str(FINDER_EXE_KEY).strip()
 
-    if not path or not os.path.isfile(path):
+    def is_launcher(path: str) -> bool:
+        return os.path.isabs(path) and os.path.isfile(path) and os.access(path, os.X_OK)
+
+    if not (is_launcher(path) if LINUX else os.path.isfile(path)):
         initial_dir = os.path.dirname(path) if path else ""
         path = filedialog.askopenfilename(
             parent=_frame.winfo_toplevel() if _frame is not None else None,
-            title="Select ED Hotspots Finder executable",
+            title="Select a local Finder launcher" if LINUX else "Select ED Hotspots Finder executable",
             initialdir=initial_dir or None,
-            filetypes=(
+            filetypes=(("All files", "*"),) if LINUX else (
                 ("Executable files", "*.exe"),
                 ("All files", "*.*"),
             ),
@@ -514,9 +524,13 @@ def _open_finder() -> None:
 
         if not path:
             if _status is not None:
-                _status.config(text="Finder executable not selected")
+                _status.config(text="Finder launcher not selected" if LINUX else "Finder executable not selected")
             return
 
+        if LINUX and not is_launcher(path):
+            if _status is not None:
+                _status.config(text="Select an executable local Finder launcher")
+            return
         config.set(FINDER_EXE_KEY, path)
 
     try:
@@ -654,7 +668,7 @@ def _open_credentials_dialog() -> None:
     window = tk.Toplevel(_frame)
     _credentials_window = window
     window.withdraw()
-    window.title("Community Deposits API Key")
+    window.title("Community Deposits Settings" if LINUX else "Community Deposits API Key")
     window.resizable(False, False)
     window.transient(parent)
     layout = DialogBody(window, background=window.cget("background"))
@@ -666,18 +680,43 @@ def _open_credentials_dialog() -> None:
     tk.Label(content, text="API Key").grid(row=1, column=0, sticky="w", padx=12, pady=4)
     api_key_entry = tk.Entry(content, width=42, show="*")
     api_key_entry.grid(row=1, column=1, sticky="ew", padx=12, pady=4)
+    if LINUX:
+        source_path = tk.StringVar(window, value=config.get_str(RHINO_SQLITE_KEY))
+        tk.Label(content, text="RhinoSpotter database").grid(row=4, column=0, sticky="w", padx=12, pady=4)
+        source_frame = tk.Frame(content)
+        source_frame.grid(row=4, column=1, sticky="ew", padx=12, pady=4)
+        tk.Entry(source_frame, textvariable=source_path).pack(side="left", fill="x", expand=True)
+
+        def browse_source() -> None:
+            selected = filedialog.askopenfilename(
+                parent=window, title="Select RhinoSpotter database",
+                filetypes=(("SQLite databases", "*.db *.sqlite *.sqlite3"), ("All files", "*")),
+            )
+            if selected:
+                source_path.set(selected)
+
+        tk.Button(source_frame, text="Browse…", command=browse_source).pack(side="right", padx=(6, 0))
+
     MessageLabel(
         content,
         text=("Use a key with can_read=1 and can_write=1. Leave blank to keep "
-              "the saved key. It is stored in shared Windows Credential Manager."),
+              "the saved key. It is stored in "
+              + ("your desktop keyring via Secret Service." if LINUX
+                 else "shared Windows Credential Manager.")),
         justify="left",
     ).grid(row=3, column=0, columnspan=2, sticky="ew", padx=12, pady=6)
 
     def save_key() -> None:
         changed = bool(api_key_entry.get())
         try:
+            if LINUX:
+                database = os.path.expanduser(source_path.get().strip())
+                if database and not os.path.isabs(database):
+                    raise ValueError("Select an absolute path to the RhinoSpotter database.")
             if changed:
                 store_api_key(commander, api_key_entry.get())
+            if LINUX:
+                config.set(RHINO_SQLITE_KEY, database)
         except (OSError, ValueError) as exc:
             messagebox.showerror(PLUGIN_NAME, str(exc), parent=window)
             return
@@ -686,7 +725,7 @@ def _open_credentials_dialog() -> None:
         if changed:
             _credentials_changed(commander)
 
-    tk.Button(layout.footer, text="Save API Key", command=save_key).pack(side="right")
+    tk.Button(layout.footer, text="Save Settings" if LINUX else "Save API Key", command=save_key).pack(side="right")
 
     layout.fit(parent)
     _center_credentials_window(window, parent)
@@ -789,9 +828,14 @@ def _start_scan() -> None:
         daemon=True,
     ).start()
 
+
+def _source_options() -> dict[str, str]:
+    return {"sqlite_path": config.get_str(RHINO_SQLITE_KEY).strip()} if LINUX else {}
+
+
 def _sync_preview_worker(commander: str) -> None:
     try:
-        plan = preview_sync(_plugin_dir, commander=commander)
+        plan = preview_sync(_plugin_dir, commander=commander, **_source_options())
     except RhinoSpotterNotInstalled as exc:
         logger.warning("%s", exc)
         _post_worker_result("sync_rhino_missing", str(exc))
@@ -806,7 +850,7 @@ def _sync_worker(commander: str, expected_snapshot: str) -> None:
     try:
         summary = confirm_sync(
             _plugin_dir, commander=commander,
-            expected_snapshot=expected_snapshot,
+            expected_snapshot=expected_snapshot, **_source_options(),
         )
     except Exception as exc:
         logger.exception("RhinoSpotter synchronization failed")

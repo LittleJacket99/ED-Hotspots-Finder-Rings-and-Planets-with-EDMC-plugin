@@ -108,7 +108,8 @@ class FinderV8FinalBaseApp(FinderV8VisualApp):
     def _clear_input_focus(self, clicked_widget=None):
         try:
             focused = self.focus_get()
-        except tk.TclError:
+        except (KeyError, tk.TclError):
+            # Tk combobox popdowns may have focus without a Python widget.
             return
 
         if focused is None or not self._is_text_input_widget(focused):

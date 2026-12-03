@@ -2,10 +2,8 @@
 
 """GUI-friendly wrapper around the RhinoSpotter synchronization logic."""
 
-import sqlite3
 from app_settings import commander_identity
 from edmc_plugin.EDHF_Alliance_Community_Deposits.community_api import BATCH_PAUSE_SECONDS
-from contextlib import closing
 from pathlib import Path
 from time import sleep
 from collections import defaultdict
@@ -20,6 +18,7 @@ from edmc_plugin.EDHF_Alliance_Community_Deposits.batch_protocol import (
     record_sync_failure, initialize_outcomes, cache_outcomes, transport_failure,
 )
 from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_state_lock import sync_state_mutex
+from edmc_plugin.EDHF_Alliance_Community_Deposits.rhinospotter_source import count_database_bookmarks
 from edmc_plugin.EDHF_Alliance_Community_Deposits.sync_plan import (
     apply_credential_availability,
     build_sync_plan,
@@ -64,16 +63,9 @@ def inspect_source(data_path=None):
 
     if source_type == "sqlite":
         try:
-            uri = Path(source_path).resolve().as_uri() + "?mode=ro"
-            connection = sqlite3.connect(uri, uri=True, timeout=5.0)
-            with closing(connection) as conn:
-                records_found = conn.execute(
-                    "SELECT COUNT(*) FROM bookmarks"
-                ).fetchone()[0]
-        except sqlite3.Error as exc:
-            raise RhinoSpotterSyncError(
-                f"Could not inspect RhinoSpotter database {source_path}: {exc}"
-            ) from exc
+            records_found = count_database_bookmarks(source_path)
+        except RuntimeError as exc:
+            raise RhinoSpotterSyncError(str(exc)) from exc
     else:
         records_found = sum(1 for _ in Path(source_path).rglob("*.json"))
 
@@ -152,7 +144,7 @@ def _execute_sync_plan(source_type, source_path, loaded, state, plan, *, scoped=
         "api_schema": loaded.get("api_schema"),
         "revision": loaded.get("revision"),
         "revision_unchanged": bool(
-            state.get("complete")
+            source_type == "rs_api" and state.get("complete")
             and state.get("revision") == loaded.get("revision")
         ),
         "records_sent": len(records_to_send),

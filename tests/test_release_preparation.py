@@ -3,6 +3,7 @@ import ast
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 from types import SimpleNamespace
 import unittest
@@ -13,7 +14,7 @@ import update_checker as finder
 from edmc_plugin.EDHF_Alliance_Community_Deposits import update_checker as edmc
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 BETA_VERSION = "1.0.5-beta.1"
 
 
@@ -91,7 +92,7 @@ class PackagingSourceTests(unittest.TestCase):
     def test_exact_source_inventory_and_compile_without_emitting_files(self):
         self.assertEqual(self.manifest["version"], VERSION)
         self.assertEqual(len(self.manifest["finder_sources"]), 24)
-        self.assertEqual(len(self.manifest["plugin_sources"]), 20)
+        self.assertEqual(len(self.manifest["plugin_sources"]), 21)
         self.assertEqual(set(self.manifest["finder_sources"]), {p.relative_to(ROOT).as_posix() for p in (ROOT / "finder").glob("*.py")})
         self.assertEqual(set(self.manifest["plugin_sources"]), {p.name for p in self.plugin.glob("*.py")})
         for base, field in ((ROOT, "finder_sources"), (self.plugin, "plugin_sources")):
@@ -113,8 +114,8 @@ class PackagingSourceTests(unittest.TestCase):
                      StringFileInfo=lambda x: x, StringTable=lambda *args: args,
                      StringStruct=lambda *args: args, VarFileInfo=lambda x: x, VarStruct=lambda *args: args)
         info = eval(compile((ROOT / "scripts/version_info_v8.txt").read_text(), "metadata", "eval"), scope)
-        self.assertEqual(info["ffi"]["filevers"], (1, 0, 6, 0))
-        self.assertEqual(info["ffi"]["prodvers"], (1, 0, 6, 0))
+        self.assertEqual(info["ffi"]["filevers"], (1, 0, 7, 0))
+        self.assertEqual(info["ffi"]["prodvers"], (1, 0, 7, 0))
         self.assertEqual(info["ffi"]["flags"] & 2, 0)
         strings = dict(info["kids"][0][0][1])
         self.assertEqual(strings["FileVersion"], VERSION)
@@ -157,11 +158,24 @@ class PackagingSourceTests(unittest.TestCase):
         self.assertNotIn(BETA_VERSION, bat + ps)
 
     def test_operational_guides_identify_the_stable_release(self):
-        for name in ("README.md", "docs/COMMUNITY_DEPOSITS.md",
-                     "docs/EDMC_COMPANION.md", "docs/RHINOSPOTTER.md", "edmc_plugin/EDHF_Alliance_Community_Deposits/README.md"):
-            text = (ROOT / name).read_text(encoding="utf-8")
-            self.assertIn(VERSION, text)
-            self.assertNotIn(BETA_VERSION, text)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for name in ("README.md", "docs/FINDER_INSTALLATION.md", "docs/EDMC_COMPANION.md",
+                     "edmc_plugin/EDHF_Alliance_Community_Deposits/README.md"):
+            with self.subTest(document=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertRegex(text, rf'/releases/(?:tag|download)/v{re.escape(VERSION)}(?:[)/"#])')
+                self.assertNotIn(BETA_VERSION, text)
+
+        release_notes = f"docs/RELEASE_v{VERSION}.md"
+        self.assertIn(f"]({release_notes})", readme)
+        notes = (ROOT / release_notes).read_text(encoding="utf-8")
+        self.assertIn(f"# v{VERSION} stable release", notes)
+        for name in ("COMMUNITY_DEPOSITS.md", "RHINOSPOTTER.md"):
+            with self.subTest(document=name):
+                self.assertIn(f"](docs/{name})", readme)
+                guide = (ROOT / "docs" / name).read_text(encoding="utf-8")
+                self.assertIn("[Back to README](../README.md)", guide)
+                self.assertNotIn(BETA_VERSION, guide)
 
 
     def test_community_user_agents_identify_stable_version(self):
@@ -205,10 +219,19 @@ class PackagingSourceTests(unittest.TestCase):
         self.assertNotIn("[InstallDelete]", iss)
         self.assertNotIn("[Registry]", iss)
 
-    def test_production_canaries_are_documented_as_residual(self):
+    def test_release_verification_scope_and_production_canary_scenarios_are_documented(self):
         notes = (ROOT / "RELEASE_NOTES.md").read_text(encoding="utf-8")
-        operations = (ROOT / "docs/PUBLISH_v1.0.5.md").read_text(encoding="utf-8")
-        self.assertIn("NOT TESTED in production", operations)
-        self.assertIn("Read-only", operations)
-        self.assertIn("same-UUID retry", operations)
         self.assertIn("# v1.0.4", notes)
+        self.assertIn("retain their operation UUID for manual retry", notes)
+
+        release = (ROOT / f"docs/RELEASE_v{VERSION}.md").read_text(encoding="utf-8")
+        _, heading, verification = release.partition("## Release verification\n")
+        self.assertTrue(heading, "Missing release verification section")
+        verification = verification.split("\n## ", 1)[0]
+        self.assertIn("zero attempted network or real Credential Manager access", verification)
+        self.assertIn("used staging and isolated profiles", verification)
+
+        troubleshooting = (ROOT / "docs/SYNC_TROUBLESHOOTING.md").read_text(encoding="utf-8")
+        self.assertRegex(troubleshooting, r"HTTP 403 / Read-only access[^\n]+Contributions require Write")
+        self.assertIn("Retry pending Status Report", troubleshooting)
+        self.assertIn("preserves the original operation and avoids duplicate events", troubleshooting)
